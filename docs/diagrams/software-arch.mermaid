@@ -1,0 +1,12 @@
+flowchart LR
+    user([Usuário])
+    front["Frontend<br/>Angular 22"]
+    api["API<br/>NestJS 12 + TypeORM"]
+    db[("MySQL 8.4")]
+    smtp["Servidor de e-mail<br/>SMTP"]
+
+    user --> front
+    front -->|REST / JSON| api
+    api -->|SQL| db
+    api -->|recuperação de senha e lembretes| smtp
+    smtp -->|e-mail| user
