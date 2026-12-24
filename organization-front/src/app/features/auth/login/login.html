@@ -1,0 +1,56 @@
+<main class="grid min-h-dvh place-items-center p-4 lg:p-8">
+  <div hlmCard class="w-full max-w-sm">
+    <div hlmCardHeader>
+      <p class="text-primary text-lg font-semibold">Organization</p>
+      <h1 class="text-xl font-bold md:text-2xl">Entrar</h1>
+      <p hlmCardDescription>Acesse suas contas a pagar.</p>
+    </div>
+
+    <div hlmCardContent class="flex flex-col gap-4">
+      <form [formRoot]="loginForm" class="flex flex-col gap-4">
+        <div hlmField>
+          <label hlmFieldLabel for="email">E-mail</label>
+          <input
+            hlmInput
+            id="email"
+            type="email"
+            autocomplete="email"
+            class="h-11 md:h-9"
+            [formField]="loginForm.email"
+          />
+          <hlm-field-error>{{ loginForm.email().errors()[0]?.message }}</hlm-field-error>
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="password">Senha</label>
+          <input
+            hlmInput
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            class="h-11 md:h-9"
+            [formField]="loginForm.password"
+          />
+          <hlm-field-error>{{ loginForm.password().errors()[0]?.message }}</hlm-field-error>
+        </div>
+
+        <a hlmBtn variant="link" routerLink="/forgot-password" class="h-11 self-end px-0 md:h-9"
+          >Esqueci a senha</a
+        >
+
+        <button hlmBtn type="submit" class="h-11 w-full md:h-9">Entrar</button>
+      </form>
+
+      <p role="status" class="text-muted-foreground text-center empty:hidden">
+        @if (accepted()) {
+          Dados válidos. O acesso será liberado quando o servidor estiver pronto.
+        }
+      </p>
+
+      <p class="text-muted-foreground flex items-center justify-center gap-1">
+        Ainda não tem conta?
+        <a hlmBtn variant="link" routerLink="/register" class="h-11 px-0 md:h-9">Criar conta</a>
+      </p>
+    </div>
+  </div>
+</main>

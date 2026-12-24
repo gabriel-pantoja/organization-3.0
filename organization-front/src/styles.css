@@ -1,0 +1,123 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import '@fontsource-variable/geist';
+
+/* Tokens: a referência é docs/design-system/tokens.md */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+
+  --background: #f5f5fa;
+  --foreground: #17162b;
+  --card: #ffffff;
+  --card-foreground: #17162b;
+  --popover: #ffffff;
+  --popover-foreground: #17162b;
+  --primary: #5b45d9;
+  --primary-foreground: #ffffff;
+  --secondary: #eeedf6;
+  --secondary-foreground: #17162b;
+  --muted: #eeedf6;
+  --muted-foreground: #585773;
+  --accent: #ece9fd;
+  --accent-foreground: #17162b;
+  --border: #e3e2ef;
+  --input: #85849f;
+  --ring: #5b45d9;
+
+  --success: #17663a;
+  --success-muted: #e3f4e9;
+  --warning: #854d0e;
+  --warning-muted: #fdf0d5;
+  --destructive: #b42318;
+  --destructive-muted: #fde8e6;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #17162b;
+  --sidebar-primary: #5b45d9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ece9fd;
+  --sidebar-accent-foreground: #17162b;
+  --sidebar-border: #e3e2ef;
+  --sidebar-ring: #5b45d9;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0e0e14;
+  --foreground: #edecf7;
+  --card: #17171f;
+  --card-foreground: #edecf7;
+  --popover: #17171f;
+  --popover-foreground: #edecf7;
+  --primary: #a594ff;
+  --primary-foreground: #17103f;
+  --secondary: #22222d;
+  --secondary-foreground: #edecf7;
+  --muted: #22222d;
+  --muted-foreground: #a09fb8;
+  --accent: #27224a;
+  --accent-foreground: #edecf7;
+  --border: #2a2a38;
+  --input: #6b6a85;
+  --ring: #a594ff;
+
+  --success: #7fd8a0;
+  --success-muted: #12321f;
+  --warning: #f2c56b;
+  --warning-muted: #362a10;
+  --destructive: #ff9c91;
+  --destructive-muted: #3b1b18;
+
+  --sidebar: #17171f;
+  --sidebar-foreground: #edecf7;
+  --sidebar-primary: #a594ff;
+  --sidebar-primary-foreground: #17103f;
+  --sidebar-accent: #27224a;
+  --sidebar-accent-foreground: #edecf7;
+  --sidebar-border: #2a2a38;
+  --sidebar-ring: #a594ff;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-destructive-muted: var(--destructive-muted);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Fora das camadas de propósito: o foco precisa continuar visível num campo com erro,
+   cujo anel vermelho do spartan é igual com e sem foco. */
+[data-slot='input']:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

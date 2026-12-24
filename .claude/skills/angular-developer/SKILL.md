@@ -1,6 +1,6 @@
 ---
 name: angular-developer
-description: "Official Angular guidance, applied to organization-front (Angular 19). TRIGGER when: planning or implementing anything in organization-front/ (components, templates, services, HTTP, routing, forms, styling, tests). DO NOT TRIGGER when: only reading front code, or working on the API."
+description: "Official Angular guidance, applied to organization-front (Angular 22). TRIGGER when: planning or implementing anything in organization-front/ (components, templates, services, HTTP, routing, forms, styling, tests). DO NOT TRIGGER when: only reading front code, or working on the API."
 license: MIT
 metadata:
   author: Copyright 2026 Google LLC
@@ -9,12 +9,7 @@ metadata:
 
 # Angular Developer Guidelines
 
-> **Project override — `organization-front` is on Angular 19.** This skill targets newer releases. `organization-front/CLAUDE.md` and `.claude/rules/angular-*.md` take precedence over it. In particular:
->
-> - No Signal Forms: use typed reactive forms.
-> - Tests run on Karma and Jasmine, not Vitest.
-> - Keep the Angular 19 file and class naming (`bills.component.ts`, `BillsComponent`), not the v20+ style.
-> - Before using any API from a reference file, confirm in the Angular 19 docs (context7) that it exists and is stable.
+> **Project override — `organization-front` is on Angular 22.** `organization-front/CLAUDE.md` and `.claude/rules/angular-*.md` take precedence over this skill. Before using an API from a reference file, confirm it in the docs (context7).
 
 1. Always analyze the project's Angular version before providing guidance, as best practices and available features can vary significantly between versions. If creating a new project with Angular CLI, do not specify a version unless prompted by the user.
 

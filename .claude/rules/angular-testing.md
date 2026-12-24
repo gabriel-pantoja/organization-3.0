@@ -1,12 +1,14 @@
 ---
 paths:
   - 'organization-front/src/**/*.spec.ts'
-description: 'Front-end tests with Karma and Jasmine'
+description: 'Front-end tests with Vitest'
 ---
 
 # Front-end Testing Rules
 
-Runner: Karma with Jasmine. Use `jasmine.createSpyObj` and `spyOn`, never `vi.*` or `jest.*`.
+Runner: Vitest with jsdom, through `ng test`. Use `vi.fn` and `vi.spyOn`, never `jasmine.*` or `jest.*`.
+
+- The app is zoneless: wait with `await fixture.whenStable()`, not `fixture.detectChanges()` or `fakeAsync`.
 
 - Standalone components go in `imports`, not `declarations`.
 - Set inputs with `fixture.componentRef.setInput()`.

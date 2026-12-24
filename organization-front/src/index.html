@@ -1,13 +1,32 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>OrganizationFront</title>
-  <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-</head>
-<body>
-  <app-root></app-root>
-</body>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Organization</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      // Aplica o tema antes de o Angular iniciar, para a tela não piscar.
+      // Sem escolha gravada ("light" ou "dark" em localStorage), segue o sistema.
+      (() => {
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const apply = () => {
+          let saved = null;
+          try {
+            saved = localStorage.getItem('theme');
+          } catch {
+            // Armazenamento bloqueado: segue o sistema.
+          }
+          const dark = saved === 'dark' || (saved !== 'light' && system.matches);
+          document.documentElement.classList.toggle('dark', dark);
+        };
+        apply();
+        system.addEventListener('change', apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
 </html>

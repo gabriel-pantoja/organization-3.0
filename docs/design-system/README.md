@@ -2,7 +2,7 @@
 
 Direção escolhida: **B · Índigo** — visual de fintech, roxo como cor de ação, números em destaque.
 
-> **Situação:** especificação. O código ainda está em Angular 19 e nada daqui foi implementado.
+> **Situação:** base aplicada no front (tokens, fonte, temas) e visual da tela "Entrar". O restante é especificação.
 
 ## Documentos
 

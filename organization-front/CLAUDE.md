@@ -2,19 +2,20 @@
 
 Especificação técnica do front do Organization. O contexto geral (produto, convenções, definição de pronto, git) está no [CLAUDE.md da raiz](../CLAUDE.md).
 
-> **Alvo: Angular 22, com spartan-ng e Tailwind 4** (decidido; ver [design system](../docs/design-system/README.md)). A atualização ainda não foi feita: **o código está em Angular 19** e, até lá, vale o que segue.
->
-> **A versão é o Angular 19.** APIs de versões mais novas podem não existir aqui. Antes de escrever código, consulte no context7 a documentação da versão 19 e siga os avisos de depreciação.
+> **A versão é o Angular 22.** Antes de escrever código com biblioteca, consulte no context7 a documentação da versão instalada.
 
 ## Stack
 
 | Item | Escolha |
 |---|---|
-| Framework | Angular 19, componentes standalone, com `zone.js` |
-| Linguagem | TypeScript 5.7, `strict` e `strictTemplates` |
-| Estilos | SCSS |
+| Framework | Angular 22, componentes standalone, sem `zone.js` (zoneless) e `OnPush` por padrão |
+| Linguagem | TypeScript 6, `strict` e `strictTemplates` |
+| Estilos | Tailwind CSS 4 com os tokens do design system |
+| Componentes | spartan-ng (`@spartan-ng/brain` + `helm` em `libs/ui/`) |
+| Ícones e fonte | Lucide via `ng-icon`; Geist via `@fontsource-variable/geist` |
+| Formulários | Signal Forms (`@angular/forms/signals`) |
 | HTTP e assíncrono | `HttpClient` e RxJS |
-| Testes unitários e de integração | Karma e Jasmine |
+| Testes unitários e de integração | Vitest com jsdom (`ng test`) |
 | Testes e2e | Playwright (proposto, ainda não instalado) |
 
 ## Boas práticas e ferramentas
@@ -23,10 +24,10 @@ Especificação técnica do front do Organization. O contexto geral (produto, co
 |---|---|
 | `.claude/rules/angular-*.md` | Carregam sozinhas, conforme o arquivo editado |
 | Skill `angular-developer` | Ao planejar ou implementar algo no front |
-| MCP `angular-cli` (`.mcp.json`) | `search_documentation` com `version: 19`; `find_examples` e `get_best_practices` como apoio |
+| MCP `angular-cli` (`.mcp.json`) | `search_documentation` com `version: 22`; `find_examples` e `get_best_practices` como apoio |
 | `npm run lint` | Antes de encerrar qualquer tarefa no front |
 
-A skill e o `get_best_practices` são escritos para versões mais novas. Em caso de conflito, valem este arquivo e as regras. O MCP roda pelo CLI 21, separado do CLI 19 do projeto, em modo somente leitura.
+Em caso de conflito entre a skill e este arquivo ou as regras, valem este arquivo e as regras. O MCP roda em modo somente leitura.
 
 ## Ambiente
 
@@ -48,13 +49,14 @@ npm start                                              # porta 4200
 npm run build                                          # build de produção em dist/
 npm run lint                                           # angular-eslint
 
-npm test -- --watch=false --browsers=ChromeHeadless    # suíte completa
-npm test -- --watch=false --browsers=ChromeHeadless --include='**/arquivo.spec.ts'
+npm test -- --watch=false                              # suíte completa
+npm test -- --watch=false --include='**/arquivo.spec.ts'
 
 npx tsc --noEmit -p tsconfig.app.json                  # tipos da aplicação
 npx tsc --noEmit -p tsconfig.spec.json                 # tipos dos testes
 
-npx ng generate component <funcionalidade>/<nome>
+npx ng generate component features/<funcionalidade>/<nome>
+npx ng g @spartan-ng/cli:ui <componente>               # só o que for usar
 ```
 
 ## Arquitetura
@@ -73,6 +75,8 @@ src/app/
 - Uma funcionalidade não importa de outra: o que for comum vai para `shared/` ou `core/`.
 - Estado local com signals; fluxos assíncronos com RxJS.
 - Assets estáticos vão em `public/`.
+- Nomes no estilo atual do Angular: `login.ts` com a classe `Login`, sem sufixo `.component`.
+- `libs/ui/` é código gerado pelo spartan: ajuste só quando o design pedir. Fica fora do lint.
 
 ## Comunicação com a API
 
@@ -88,23 +92,24 @@ src/app/
 | `*.spec.ts` | Unitário e integração de componentes, services, pipes e guards | Simulada com `HttpTestingController` | Ao lado do código |
 | `*.e2e-spec.ts` | Fluxo completo no navegador | A definir ao instalar o Playwright | `e2e/` |
 
-- Testes do Karma nunca acessam a API real.
+- Testes do Vitest nunca acessam a API real.
 
 ## Estilos e design
 
 - A referência é o [design system](../docs/design-system/README.md). Consulte antes de criar ou mudar uma tela.
 - Cores, raios e tipografia são tokens. Componentes não usam hex ou px soltos.
-- Até a migração, o arquivo global é `src/styles.scss`; depois passa a ser `src/styles.css`, com Tailwind.
+- O arquivo global é `src/styles.css`. O tema (classe `dark` no `<html>`) é aplicado por um script em `src/index.html`.
 
 ## Antes de encerrar uma tarefa
 
 Lint, testes, tipos (os dois `tsconfig`) e build passando.
 
-## Pendências da Fundação (Fase 01)
+## Pendências
 
 Ainda não existem; não assuma que funcionam:
 
-- Proxy (`src/proxy.conf.json` e `proxyConfig` no `angular.json`) e o prefixo `/api` na API
-- `provideHttpClient` na configuração da aplicação
-- Pastas `core/`, `shared/` e `features/`
-- Substituir a tela de exemplo do Angular e os testes dela
+- Prefixo `/api` na API (o proxy em `src/proxy.conf.json` já está configurado)
+- Chamada de login: a tela valida os campos e não envia nada
+- Telas de `/register` e `/forgot-password`: os links existem e hoje voltam para o login
+- Seletor de tema (`app-theme-toggle`)
+- Pastas `core/` e `shared/`, a criar com o primeiro conteúdo

@@ -4,7 +4,7 @@
 
 Aplicação web para organizar contas a pagar: o que vence, quando, quanto, e o que já foi pago. Cada usuário vê apenas os próprios dados.
 
-**Stack:** Angular 22 (o código ainda está no 19) · spartan-ng · Tailwind 4 · NestJS 12 · TypeORM · MySQL 8.4 (Docker)
+**Stack:** Angular 22 · spartan-ng · Tailwind 4 · NestJS 12 · TypeORM · MySQL 8.4 (Docker)
 
 ## 2. Primeira versão (MVP)
 
@@ -54,11 +54,11 @@ Definidas como ponto de partida; revisar antes da fase indicada.
 - [ ] Banco separado para testes (`organization_test`)
 - [ ] TypeORM conectado, com migrations
 - [ ] Swagger, `class-validator` e `class-transformer` na API
-- [ ] Atualizar o front para o Angular 22, uma versão por vez (`ng update`)
-- [ ] Instalar Tailwind 4 e spartan-ng e aplicar os [tokens do design system](design-system/tokens.md)
-- [ ] Revisar `organization-front/CLAUDE.md`, as regras do Angular e a skill para o 22, incluindo a escolha do executor de testes
-- [ ] Lint no front
-- [ ] Front chama a API em desenvolvimento (proxy e `provideHttpClient`)
+- [x] Atualizar o front para o Angular 22, uma versão por vez (`ng update`)
+- [x] Instalar Tailwind 4 e spartan-ng e aplicar os [tokens do design system](design-system/tokens.md)
+- [x] Revisar `organization-front/CLAUDE.md`, as regras do Angular e a skill para o 22, incluindo a escolha do executor de testes
+- [x] Lint no front
+- [x] Front chama a API em desenvolvimento (proxy e `provideHttpClient`)
 - [ ] Estrutura `core/`, `shared/` e `features/` no front, sem a tela de exemplo do Angular
 
 ### Fase 02 — Usuários
