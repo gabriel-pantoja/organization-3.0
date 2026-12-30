@@ -1,0 +1,33 @@
+@reference '../styles.css';
+
+.app__opening {
+  @apply text-muted-foreground flex min-h-dvh flex-col items-center justify-center gap-3;
+}
+
+.app__spinner {
+  @apply text-primary text-3xl;
+}
+
+/* Só aparece se a troca de tela demorar, para não piscar nas rápidas. */
+.app__progress {
+  @apply bg-primary invisible fixed inset-x-0 top-0 z-50 h-1;
+  animation:
+    app-progress-show 0s linear 200ms forwards,
+    pulse 2s ease-in-out 200ms infinite;
+}
+
+.app__progress-label {
+  @apply sr-only;
+}
+
+@keyframes app-progress-show {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}

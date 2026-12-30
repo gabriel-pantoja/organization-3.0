@@ -1,0 +1,25 @@
+@reference '../../../../styles.css';
+
+:host {
+  @apply inline-flex items-center gap-3;
+}
+
+.brand__symbol {
+  @apply size-9 shrink-0;
+}
+
+.brand__tile {
+  @apply fill-primary;
+}
+
+.brand__mark {
+  @apply stroke-primary-foreground fill-none;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.brand__name {
+  @apply text-foreground text-2xl font-semibold tracking-tighter;
+}

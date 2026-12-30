@@ -6,6 +6,7 @@ description: 'NestJS module structure conventions'
 
 # NestJS Module Structure
 
+- Folder layout and dependency rules are in `organization-api/CLAUDE.md` → "Arquitetura": domain modules in `src/modules/<domain>/`, global code in `src/core/`, and `core/` never imports from `modules/`
 - `@Module()` property order: `imports` → `controllers` → `providers` → `exports`
 - `TypeOrmModule.forFeature([...])` goes in domain module `imports`, never in `AppModule`
 - **Every entity must be registered in `TypeOrmModule.forFeature([Entity])` of its owning module.** Even with `autoLoadEntities: true`, the entity is only discovered if some module imports it via `forFeature`. Forgetting this does not cause a clear error: the app starts, but any repository injection or query against the missing entity fails at runtime (or, worse, the entity is silently absent from migrations). When you create or move an entity, immediately update the owning module's imports.

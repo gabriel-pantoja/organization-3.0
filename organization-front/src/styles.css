@@ -12,6 +12,8 @@
 
 :root {
   color-scheme: light;
+  --motion-enter: 200ms;
+  --motion-exit: 150ms;
   --radius: 0.75rem;
 
   --background: #f5f5fa;
@@ -38,6 +40,12 @@
   --warning-muted: #fdf0d5;
   --destructive: #b42318;
   --destructive-muted: #fde8e6;
+
+  --chart-1: #5b45d9;
+  --chart-2: #c2580a;
+  --chart-3: #0f8a6d;
+  --chart-4: #2b6cb0;
+  --chart-5: #b83280;
 
   --sidebar: #ffffff;
   --sidebar-foreground: #17162b;
@@ -77,6 +85,12 @@
   --destructive: #ff9c91;
   --destructive-muted: #3b1b18;
 
+  --chart-1: #8b78f0;
+  --chart-2: #d9661f;
+  --chart-3: #1f9e80;
+  --chart-4: #3b82d0;
+  --chart-5: #d0569c;
+
   --sidebar: #17171f;
   --sidebar-foreground: #edecf7;
   --sidebar-primary: #a594ff;
@@ -94,6 +108,11 @@
   --color-warning: var(--warning);
   --color-warning-muted: var(--warning-muted);
   --color-destructive-muted: var(--destructive-muted);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 }
 
 @layer base {
@@ -110,9 +129,15 @@
     ::before,
     ::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Área de toque maior no celular. */
+@utility touch-target {
+  @apply h-11 md:h-9;
 }
 
 /* Fora das camadas de propósito: o foco precisa continuar visível num campo com erro,
@@ -120,4 +145,104 @@
 [data-slot='input']:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* O anel do spartan usa o token a 50%, abaixo de 3:1 no fundo do cartão.
+   Fora das camadas, este valor vence o das utilidades. */
+:focus-visible {
+  --tw-ring-color: var(--ring);
+}
+
+/* Atalho "Ir para o conteúdo": escondido até receber o foco pelo teclado. */
+@layer base {
+  .skip-link {
+    @apply sr-only;
+  }
+
+  .skip-link:focus-visible {
+    @apply bg-card text-foreground border-border not-sr-only absolute top-2 left-2 z-50 rounded-md border px-3 py-2 text-sm font-medium;
+  }
+}
+
+/* Diálogos cabem na tela e rolam. */
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'] {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+/* Botão de fechar do diálogo com área de toque de 44 px no celular. */
+@media (max-width: 767px) {
+  [data-slot='dialog-content'] > button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* No celular, a barra inferior fixa não pode cobrir o item com foco. */
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
+/* Movimento: ver docs/design-system/movimento.md. */
+.fade-in {
+  animation: fade-in var(--motion-enter) ease-out;
+}
+
+.list-leave {
+  animation: list-leave var(--motion-exit) ease-in forwards;
+  pointer-events: none;
+}
+
+/* A mensagem de erro abre o próprio espaço, para a tela não pular. */
+[data-slot='field-error']:not([hidden]) {
+  overflow: hidden;
+  animation: field-error-in var(--motion-enter) ease-out;
+}
+
+p[role='alert']:not(:empty) {
+  animation: fade-in var(--motion-enter) ease-out;
+}
+
+/* O spartan não inclui a borda na transição; sem isto o vermelho do erro estala. */
+[data-slot='input'] {
+  transition-property: color, box-shadow, border-color;
+}
+
+::view-transition-old(root) {
+  animation-duration: var(--motion-exit);
+}
+
+::view-transition-new(root) {
+  animation-duration: var(--motion-enter);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
+}
+
+@keyframes list-leave {
+  to {
+    opacity: 0;
+    translate: -0.5rem 0;
+  }
+}
+
+@keyframes field-error-in {
+  from {
+    max-height: 0;
+    /* Desconta o espaçamento do `hlmField` (gap-3). */
+    margin-top: calc(var(--spacing) * -3);
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
+
+  to {
+    max-height: 3rem;
+  }
 }

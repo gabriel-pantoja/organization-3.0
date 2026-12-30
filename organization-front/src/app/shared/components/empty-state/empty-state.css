@@ -1,0 +1,9 @@
+@reference '../../../../styles.css';
+
+:host {
+  @apply flex flex-col items-start gap-2;
+}
+
+.empty-state__message {
+  @apply text-muted-foreground text-sm;
+}

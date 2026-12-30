@@ -1,0 +1,79 @@
+@reference '../../../../styles.css';
+
+/* Celular: marca e saída no topo, menu numa barra inferior. */
+.shell {
+  @apply grid min-h-dvh grid-cols-[1fr_auto] grid-rows-[auto_1fr_auto];
+}
+
+.shell__header,
+.shell__exit {
+  @apply bg-sidebar border-sidebar-border flex items-center gap-2 border-b p-3;
+}
+
+.shell__exit {
+  @apply col-start-2 row-start-1;
+}
+
+/* Conteúdo com largura máxima de 1200 px, centralizado. */
+.shell__content {
+  @apply col-span-2 row-start-2 mx-auto w-full max-w-[75rem] p-4 lg:p-8;
+}
+
+.shell__nav {
+  @apply bg-sidebar border-sidebar-border sticky bottom-0 col-span-2 row-start-3 border-t p-2;
+}
+
+.shell__list {
+  @apply flex gap-1;
+}
+
+.shell__entry {
+  @apply flex-1;
+}
+
+.shell__item {
+  @apply text-sidebar-foreground flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-xs lg:px-3;
+}
+
+.shell__item--current {
+  @apply bg-sidebar-accent text-sidebar-accent-foreground font-medium;
+}
+
+.shell__logout {
+  @apply h-11 lg:h-9;
+}
+
+.shell__error {
+  @apply text-destructive mb-2 empty:hidden;
+}
+
+/* Computador: menu lateral, com a saída no rodapé. */
+@variant lg {
+  .shell {
+    @apply grid-cols-[16rem_1fr] grid-rows-[auto_1fr_auto];
+  }
+
+  .shell__header {
+    @apply border-r border-b-0 p-4;
+  }
+
+  .shell__nav {
+    @apply static col-span-1 col-start-1 row-start-2 border-t-0 border-r;
+  }
+
+  .shell__list {
+    @apply flex-col;
+  }
+
+  .shell__item {
+    @apply min-h-9 flex-row justify-start gap-2 text-sm;
+  }
+
+  .shell__exit {
+    @apply col-start-1 row-start-3 justify-between border-t border-r border-b-0;
+  }
+
+  .shell__content {
+    @apply col-span-1 col-start-2 row-span-3 row-start-1;
+  }
+}

@@ -1,0 +1,67 @@
+<app-access-card heading="Criar conta" description="Comece a organizar suas contas a pagar.">
+  <form [formRoot]="registerForm" class="register__form">
+    <div hlmField>
+      <label hlmFieldLabel for="firstName">Nome</label>
+      <input
+        hlmInput
+        id="firstName"
+        type="text"
+        autocomplete="given-name"
+        class="register__input"
+        [formField]="registerForm.firstName"
+      />
+      <hlm-field-error>{{ registerForm.firstName().errors()[0]?.message }}</hlm-field-error>
+    </div>
+
+    <div hlmField>
+      <label hlmFieldLabel for="lastName">Sobrenome</label>
+      <input
+        hlmInput
+        id="lastName"
+        type="text"
+        autocomplete="family-name"
+        class="register__input"
+        [formField]="registerForm.lastName"
+      />
+      <hlm-field-error>{{ registerForm.lastName().errors()[0]?.message }}</hlm-field-error>
+    </div>
+
+    <div hlmField>
+      <label hlmFieldLabel for="email">E-mail</label>
+      <input
+        hlmInput
+        id="email"
+        type="email"
+        autocomplete="email"
+        class="register__input"
+        [formField]="registerForm.email"
+      />
+      <hlm-field-error>{{ registerForm.email().errors()[0]?.message }}</hlm-field-error>
+    </div>
+
+    <button
+      hlmBtn
+      type="submit"
+      class="register__submit"
+      [disabled]="registerForm().submitting() || created()"
+      [attr.aria-busy]="registerForm().submitting()"
+    >
+      @if (registerForm().submitting()) {
+        <hlm-spinner aria-hidden="true" />
+      }
+      Criar conta
+    </button>
+  </form>
+
+  <p role="status" class="register__status">
+    @if (created()) {
+      Conta criada. Confira seu e-mail para definir a senha.
+    }
+  </p>
+  <p role="alert" class="register__error">{{ failure() }}</p>
+
+  <p class="register__signin">
+    Já tem conta?
+    <a hlmBtn variant="link" routerLink="/login" class="register__link">Entrar</a>
+  </p>
+</app-access-card>

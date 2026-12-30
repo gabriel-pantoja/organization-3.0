@@ -7,6 +7,8 @@ description: 'Angular 22 components, templates and signal state'
 
 # Component Rules
 
+- Reusable components live in `shared/components/<name>/`. `shared/components/ui/` is spartan-generated code: these rules do not require rewriting it.
+- Enums, data interfaces and services live in `core/enums/`, `core/interfaces/` and `core/services/`, never inside a module.
 - Components are standalone. `OnPush` is the default in Angular 22: do not set `changeDetection`. The app is zoneless, so state the template reads must be a signal.
 - Inject with `inject()`, not constructor parameters.
 - Use `input()`, `input.required()`, `output()`, `model()`, `viewChild()` instead of the decorator equivalents.

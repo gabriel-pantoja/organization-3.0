@@ -1,0 +1,25 @@
+@reference '../../../../styles.css';
+
+:host {
+  @apply bg-card border-border flex flex-col gap-1 rounded-xl border p-4;
+}
+
+.summary-card__label {
+  @apply text-muted-foreground text-sm;
+}
+
+.summary-card__value {
+  @apply text-xl font-bold break-words tabular-nums md:text-3xl;
+}
+
+.summary-card__value--success {
+  @apply text-success;
+}
+
+.summary-card__value--warning {
+  @apply text-warning;
+}
+
+.summary-card__value--destructive {
+  @apply text-destructive;
+}

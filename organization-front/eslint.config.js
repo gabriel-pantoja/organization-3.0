@@ -5,6 +5,10 @@ const angular = require("angular-eslint");
 
 module.exports = tseslint.config(
   {
+    // Código gerado pelo spartan-ng.
+    ignores: ["src/app/shared/components/ui/**"],
+  },
+  {
     files: ["**/*.ts"],
     extends: [
       eslint.configs.recommended,

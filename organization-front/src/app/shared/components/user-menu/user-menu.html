@@ -1,0 +1,44 @@
+<button
+  type="button"
+  class="user-menu__avatar"
+  aria-label="Menu do usuário"
+  [cdkMenuTriggerFor]="menu"
+>
+  {{ initials() }}
+</button>
+
+<ng-template #menu>
+  <div cdkMenu class="user-menu__panel">
+    <a
+      cdkMenuItem
+      class="user-menu__item"
+      routerLink="/profile"
+      routerLinkActive="user-menu__item--current"
+      ariaCurrentWhenActive="page"
+    >
+      <ng-icon name="lucideUserRound" aria-hidden="true" />
+      Meu perfil
+    </a>
+
+    <div cdkMenuGroup class="user-menu__group" aria-label="Tema">
+      <span class="user-menu__heading" aria-hidden="true">Tema</span>
+      @for (option of options; track option.value) {
+        <button
+          type="button"
+          cdkMenuItemRadio
+          class="user-menu__item"
+          [cdkMenuItemChecked]="option.value === theme()"
+          (cdkMenuItemTriggered)="choose(option.value)"
+        >
+          <ng-icon
+            name="lucideCheck"
+            class="user-menu__check"
+            [class.user-menu__check--hidden]="option.value !== theme()"
+            aria-hidden="true"
+          />
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>

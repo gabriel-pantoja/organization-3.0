@@ -1,0 +1,33 @@
+@reference '../../../styles.css';
+
+.profile__cards {
+  @apply mt-4 flex max-w-md flex-col gap-4;
+}
+
+.profile__subtitle {
+  @apply text-lg font-medium;
+}
+
+.profile__email {
+  @apply break-all;
+}
+
+.profile__form {
+  @apply flex flex-col gap-4;
+}
+
+.profile__control {
+  @apply touch-target;
+}
+
+.profile__submit {
+  @apply w-full;
+}
+
+.profile__status {
+  @apply text-muted-foreground empty:hidden;
+}
+
+.profile__error {
+  @apply text-destructive empty:hidden;
+}

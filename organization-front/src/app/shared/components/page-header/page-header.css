@@ -1,0 +1,13 @@
+@reference '../../../../styles.css';
+
+:host {
+  @apply flex items-center justify-between gap-2;
+}
+
+.page-header__title {
+  @apply text-xl font-bold md:text-2xl;
+}
+
+.page-header__subtitle {
+  @apply text-muted-foreground mt-1;
+}

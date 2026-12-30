@@ -1,0 +1,46 @@
+<div class="shell">
+  <a class="skip-link" href="#shell-content" (click)="skipToContent($event)">
+    Ir para o conteúdo
+  </a>
+
+  <header class="shell__header">
+    <app-brand />
+  </header>
+
+  <nav class="shell__nav" aria-label="Menu principal">
+    <ul class="shell__list">
+      @for (item of items; track item.path) {
+        <li class="shell__entry">
+          <a
+            class="shell__item"
+            [routerLink]="item.path"
+            routerLinkActive="shell__item--current"
+            [routerLinkActiveOptions]="{
+              paths: 'exact',
+              queryParams: 'ignored',
+              matrixParams: 'ignored',
+              fragment: 'ignored',
+            }"
+            ariaCurrentWhenActive="page"
+          >
+            <ng-icon [name]="item.icon" aria-hidden="true" />
+            {{ item.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="shell__exit">
+    <app-user-menu />
+    <button hlmBtn type="button" variant="ghost" class="shell__logout" (click)="logout()">
+      <ng-icon name="lucideLogOut" aria-hidden="true" />
+      Sair
+    </button>
+  </div>
+
+  <main class="shell__content" id="shell-content" tabindex="-1">
+    <p role="alert" class="shell__error">{{ failure() }}</p>
+    <router-outlet />
+  </main>
+</div>

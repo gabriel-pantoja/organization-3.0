@@ -1,0 +1,61 @@
+<app-page-header heading="Dashboard" [subtitle]="greeting()" />
+
+@if (summary.error()) {
+  <app-load-error message="Não foi possível carregar o resumo." (retry)="summary.reload()" />
+} @else if (!summary.hasValue()) {
+  <app-loading />
+} @else {
+  <div class="home__summary" animate.enter="fade-in">
+    <app-summary-card label="Total do mês" [cents]="total()" />
+    <app-summary-card label="Pago" tone="success" [cents]="totals()[BillStatus.Paid]" />
+    <app-summary-card label="A vencer" tone="warning" [cents]="totals()[BillStatus.Pending]" />
+    <app-summary-card label="Atrasado" tone="destructive" [cents]="totals()[BillStatus.Overdue]" />
+  </div>
+
+  <div class="home__charts" animate.enter="fade-in">
+    <section class="home__panel" aria-labelledby="home-status">
+      <h2 id="home-status" class="home__heading">Situação do mês</h2>
+      <app-status-chart [totals]="totals()" />
+    </section>
+    <section class="home__panel" aria-labelledby="home-history">
+      <h2 id="home-history" class="home__heading">Últimos 6 meses</h2>
+      <app-monthly-chart [totals]="history()" />
+    </section>
+  </div>
+
+  @if (overdue().length) {
+    <section class="home__section" aria-labelledby="home-overdue" animate.enter="fade-in">
+      <h2 id="home-overdue" class="home__heading">Contas atrasadas</h2>
+      <ul class="home__list">
+        @for (bill of overdue(); track bill.id) {
+          <li>
+            <a class="home__row" [routerLink]="['/bills', bill.id, 'edit']">
+              <span class="home__description">{{ bill.description }}</span>
+              <span class="home__date">venceu em <app-due-date [date]="bill.dueDate" /></span>
+              <app-status-badge [status]="BillStatus.Overdue" />
+              <app-money class="home__amount" [cents]="bill.amountCents" />
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="home__section" aria-labelledby="home-upcoming" animate.enter="fade-in">
+    <h2 id="home-upcoming" class="home__heading">Próximos vencimentos</h2>
+    <ul class="home__list">
+      @for (row of upcoming(); track row.bill.id) {
+        <li>
+          <a class="home__row" [routerLink]="['/bills', row.bill.id, 'edit']">
+            <span class="home__description">{{ row.bill.description }}</span>
+            <span class="home__date">vence em <app-due-date [date]="row.bill.dueDate" /></span>
+            <app-status-badge [status]="BillStatus.Pending" [dueToday]="row.dueToday" />
+            <app-money class="home__amount" [cents]="row.bill.amountCents" />
+          </a>
+        </li>
+      } @empty {
+        <li><app-empty-state message="Nenhum vencimento pela frente." /></li>
+      }
+    </ul>
+  </section>
+}

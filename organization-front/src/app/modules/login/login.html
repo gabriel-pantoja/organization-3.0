@@ -1,0 +1,69 @@
+<app-access-card heading="Entrar" description="Acesse suas contas a pagar.">
+  <form [formRoot]="loginForm" class="login__form">
+    <div hlmField>
+      <label hlmFieldLabel for="email">E-mail</label>
+      <input
+        hlmInput
+        id="email"
+        type="email"
+        autocomplete="email"
+        class="login__input"
+        [formField]="loginForm.email"
+      />
+      <hlm-field-error>{{ loginForm.email().errors()[0]?.message }}</hlm-field-error>
+    </div>
+
+    <div hlmField>
+      <label hlmFieldLabel for="password">Senha</label>
+      <input
+        hlmInput
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        class="login__input"
+        [formField]="loginForm.password"
+      />
+      <hlm-field-error>{{ loginForm.password().errors()[0]?.message }}</hlm-field-error>
+    </div>
+
+    <hlm-dialog>
+      <button
+        hlmBtn
+        hlmDialogTrigger
+        type="button"
+        variant="link"
+        class="login__link login__forgot"
+      >
+        Esqueci a senha
+      </button>
+
+      <hlm-dialog-content *hlmDialogPortal="let ctx" closeLabel="Fechar">
+        <hlm-dialog-header>
+          <h2 hlmDialogTitle>Recuperar senha</h2>
+          <p hlmDialogDescription>Informe seu e-mail para receber o link de uma senha nova.</p>
+        </hlm-dialog-header>
+        <app-forgot-password />
+      </hlm-dialog-content>
+    </hlm-dialog>
+
+    <button
+      hlmBtn
+      type="submit"
+      class="login__submit"
+      [disabled]="loginForm().submitting()"
+      [attr.aria-busy]="loginForm().submitting()"
+    >
+      @if (loginForm().submitting()) {
+        <hlm-spinner aria-hidden="true" />
+      }
+      Entrar
+    </button>
+  </form>
+
+  <p role="alert" class="login__error">{{ failure() }}</p>
+
+  <p class="login__signup">
+    Ainda não tem conta?
+    <a hlmBtn variant="link" routerLink="/register" class="login__link">Criar conta</a>
+  </p>
+</app-access-card>

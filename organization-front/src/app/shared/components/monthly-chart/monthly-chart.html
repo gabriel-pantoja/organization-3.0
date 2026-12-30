@@ -1,0 +1,12 @@
+@if (empty()) {
+  <p class="monthly-chart__empty">Nenhuma conta nos últimos 6 meses.</p>
+} @else {
+  <tanstack-chart hlmChart [options]="options()" />
+
+  <!-- Os mesmos valores em texto, para leitores de tela. -->
+  <ul class="monthly-chart__values">
+    @for (row of rows(); track row.month) {
+      <li>{{ row.label }}: <app-money [cents]="row.cents" /></li>
+    }
+  </ul>
+}

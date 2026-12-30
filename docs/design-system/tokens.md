@@ -56,6 +56,12 @@ Os nomes seguem o tema do spartan-ng. Este documento é a referência; o CSS aba
   --destructive: #b42318;
   --destructive-muted: #fde8e6;
 
+  --chart-1: #5b45d9;
+  --chart-2: #c2580a;
+  --chart-3: #0f8a6d;
+  --chart-4: #2b6cb0;
+  --chart-5: #b83280;
+
   --sidebar: #ffffff;
   --sidebar-foreground: #17162b;
   --sidebar-primary: #5b45d9;
@@ -94,6 +100,12 @@ Os nomes seguem o tema do spartan-ng. Este documento é a referência; o CSS aba
   --destructive: #ff9c91;
   --destructive-muted: #3b1b18;
 
+  --chart-1: #8b78f0;
+  --chart-2: #d9661f;
+  --chart-3: #1f9e80;
+  --chart-4: #3b82d0;
+  --chart-5: #d0569c;
+
   --sidebar: #17171f;
   --sidebar-foreground: #edecf7;
   --sidebar-primary: #a594ff;
@@ -111,10 +123,15 @@ Os nomes seguem o tema do spartan-ng. Este documento é a referência; o CSS aba
   --color-warning: var(--warning);
   --color-warning-muted: var(--warning-muted);
   --color-destructive-muted: var(--destructive-muted);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 }
 ```
 
-Os demais mapeamentos (`--color-background`, `--color-primary` etc.) vêm do preset do spartan, criado pelo `init`. Os tokens `chart-*` serão definidos quando houver gráfico.
+Os demais mapeamentos (`--color-background`, `--color-primary` etc.) vêm do preset do spartan, criado pelo `init`. Os tokens `chart-1` a `chart-5` são as séries dos gráficos, nesta ordem (conferida para daltonismo). Gráfico de situação usa `success`, `warning` e `destructive`, sempre com ícone e texto na legenda.
 
 ## Tipografia
 
@@ -140,8 +157,10 @@ Nada abaixo de 12 px.
 
 ## Movimento
 
-- Transições de 150 ms (cor, opacidade) e 200 ms (painéis).
+- Entrada em 200 ms (`--motion-enter`) e saída em 150 ms (`--motion-exit`).
+- Cor, borda e opacidade no cursor e no foco: 150 ms.
 - Respeitar `prefers-reduced-motion`.
+- Onde cada animação se aplica (modal, erro, troca de tela, listas): [movimento.md](movimento.md).
 
 ## Tema
 

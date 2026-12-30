@@ -33,7 +33,7 @@ Runner: Vitest with globals — use `vi.fn()` and `vi.spyOn()`, never `jest.*`.
 - Test authentication and authorization flows (valid cookie, invalid cookie, missing cookie)
 - Every user resource has a test proving another user cannot read, change or delete it (404)
 - Use a real test database — do not mock the database layer in e2e tests
-- **Reproduce `main.ts` global config manually:** `Test.createTestingModule()` does not execute `main.ts`. Global pipes, filters, and interceptors must be applied explicitly in `beforeAll`: `app.useGlobalPipes(new ValidationPipe({ whitelist: true }))`
+- **Reproduce `main.ts` global config manually:** `Test.createTestingModule()` does not execute `main.ts`. Call `setupApp(app)` from `src/app.setup.ts` before `app.init()`, so e2e tests run with the same prefix and pipes as `main.ts`
 
 ## Modules with `forRootAsync` + `ConfigType`
 

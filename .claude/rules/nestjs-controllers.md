@@ -11,7 +11,7 @@ description: 'Controller conventions — REST compliance, no silent errors, pref
 The application registers a JWT guard globally via `APP_GUARD`. **Every endpoint is protected by default.** Public endpoints must opt out explicitly with the `@Public()` decorator:
 
 ```typescript
-import { Public } from '../auth/decorators/public.decorator.js';
+import { Public } from '../../core/decorators/public.decorator.js';
 
 @Public()
 @Get()
@@ -80,7 +80,7 @@ Each handler must declare:
 
 ### Error responses use the shared envelope
 
-Error responses must reference the shared `ApiErrorEnvelope` DTO (`organization-api/src/common/openapi/api-error-envelope.dto.ts`, created with the first endpoint) via `getSchemaPath(ApiErrorEnvelope)`. Do not invent ad-hoc error shapes and do not inline error schemas — every endpoint in the API returns the same error envelope, and the documentation must reflect that.
+Error responses must reference the shared `ApiErrorEnvelope` DTO (`organization-api/src/core/openapi/api-error-envelope.dto.ts`, created with the first endpoint) via `getSchemaPath(ApiErrorEnvelope)`. Do not invent ad-hoc error shapes and do not inline error schemas — every endpoint in the API returns the same error envelope, and the documentation must reflect that.
 
 `204 No Content` responses carry no body, so they must not declare a `schema`.
 
@@ -133,7 +133,7 @@ async findOne(@Param('id') id: string) {
 ## The Rule
 
 - Controllers should not contain `try/catch` blocks — delegate error handling to exception filters
-- Services throw domain exceptions (custom `Error` subclasses) — never NestJS HTTP exceptions. Exception filters map domain exceptions to proper HTTP responses
+- Services throw domain exceptions (subclasses of the categories in `src/core/errors/domain.error.ts`) — never NestJS HTTP exceptions. Exception filters map domain exceptions to proper HTTP responses
 - If a controller-specific transformation is truly needed (rare), apply a filter at the controller or method level with `@UseFilters()` instead of inline try/catch
 - Never return manually crafted error objects (`{ error: '...' }`) — always throw so the filter layer controls the response format
 - Apply `ValidationPipe` globally or per-route

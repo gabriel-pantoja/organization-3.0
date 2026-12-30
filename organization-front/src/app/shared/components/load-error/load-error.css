@@ -1,0 +1,9 @@
+@reference '../../../../styles.css';
+
+.load-error {
+  @apply text-destructive mt-4 flex flex-col items-start gap-2;
+}
+
+.load-error__retry {
+  @apply text-foreground touch-target;
+}

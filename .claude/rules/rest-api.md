@@ -6,7 +6,7 @@ paths:
 
 # Convenções REST
 
-Os caminhos abaixo vêm depois do prefixo global `/api` (ex.: `/api/bills`), que será configurado na Fase 01.
+Os caminhos abaixo vêm depois do prefixo global `/api` (ex.: `/api/bills`), configurado em `organization-api/src/app.setup.ts`.
 
 - Recursos no plural, em inglês e kebab-case: `/bills`, `/bills/:id`, `/categories`.
 - `GET` lê, `POST` cria, `PATCH` altera parcialmente, `PUT` substitui, `DELETE` remove.

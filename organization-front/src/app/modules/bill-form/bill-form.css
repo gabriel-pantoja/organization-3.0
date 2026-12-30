@@ -1,0 +1,22 @@
+@reference '../../../styles.css';
+
+.bill-form__control,
+.bill-form__button {
+  @apply touch-target;
+}
+
+.bill-form {
+  @apply mt-4 flex max-w-md flex-col gap-4;
+}
+
+.bill-form__actions {
+  @apply flex justify-end gap-2;
+}
+
+.bill-form__error {
+  @apply text-destructive empty:hidden;
+}
+
+.bill-form__back {
+  @apply mt-2;
+}

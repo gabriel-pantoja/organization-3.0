@@ -1,0 +1,5 @@
+@reference '../../../../styles.css';
+
+.confirm__button {
+  @apply touch-target;
+}

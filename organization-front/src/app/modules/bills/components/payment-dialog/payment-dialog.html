@@ -1,0 +1,84 @@
+<hlm-dialog>
+  <button
+    hlmBtn
+    hlmDialogTrigger
+    type="button"
+    variant="outline"
+    class="payment__control"
+    [attr.aria-label]="'Marcar como paga: ' + bill().description"
+    (click)="start()"
+  >
+    Marcar como paga
+  </button>
+
+  <hlm-dialog-content *hlmDialogPortal="let ctx" closeLabel="Fechar">
+    <hlm-dialog-header>
+      <h2 hlmDialogTitle>Marcar como paga</h2>
+      <p hlmDialogDescription>Informe os dados do pagamento de {{ bill().description }}.</p>
+    </hlm-dialog-header>
+
+    <form [formRoot]="paymentForm" class="payment">
+      <div class="payment__moment">
+        <div hlmField>
+          <label hlmFieldLabel for="date">Data</label>
+          <input
+            hlmInput
+            id="date"
+            type="date"
+            class="payment__control"
+            [formField]="paymentForm.date"
+          />
+          <hlm-field-error>{{ paymentForm.date().errors()[0]?.message }}</hlm-field-error>
+        </div>
+        <div hlmField>
+          <label hlmFieldLabel for="time">Hora</label>
+          <input
+            hlmInput
+            id="time"
+            type="time"
+            class="payment__control"
+            [formField]="paymentForm.time"
+          />
+          <hlm-field-error>{{ paymentForm.time().errors()[0]?.message }}</hlm-field-error>
+        </div>
+      </div>
+
+      <div hlmField>
+        <label hlmFieldLabel for="method">Forma de pagamento</label>
+        <select hlmInput id="method" class="payment__control" [formField]="paymentForm.method">
+          <option value="">Selecione</option>
+          @for (method of methods; track method.value) {
+            <option [value]="method.value">{{ method.label }}</option>
+          }
+        </select>
+        <hlm-field-error>{{ paymentForm.method().errors()[0]?.message }}</hlm-field-error>
+      </div>
+
+      <div hlmField>
+        <label hlmFieldLabel for="bank">Banco</label>
+        <select hlmInput id="bank" class="payment__control" [formField]="paymentForm.bank">
+          <option value="">Selecione</option>
+          @for (bank of banks; track bank.value) {
+            <option [value]="bank.value">{{ bank.label }}</option>
+          }
+        </select>
+        <hlm-field-error>{{ paymentForm.bank().errors()[0]?.message }}</hlm-field-error>
+      </div>
+
+      <p role="alert" class="payment__error">{{ failure() }}</p>
+
+      <button
+        hlmBtn
+        type="submit"
+        class="payment__control"
+        [disabled]="paymentForm().submitting()"
+        [attr.aria-busy]="paymentForm().submitting()"
+      >
+        @if (paymentForm().submitting()) {
+          <hlm-spinner aria-hidden="true" />
+        }
+        Confirmar pagamento
+      </button>
+    </form>
+  </hlm-dialog-content>
+</hlm-dialog>

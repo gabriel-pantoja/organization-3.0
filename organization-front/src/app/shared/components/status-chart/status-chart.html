@@ -1,0 +1,19 @@
+@if (empty()) {
+  <p class="status-chart__empty">Nenhuma conta neste mês.</p>
+} @else {
+  <tanstack-chart hlmChart [options]="options()" />
+}
+
+<ul class="status-chart__legend">
+  @for (item of series(); track item.status) {
+    <li class="status-chart__item">
+      <ng-icon
+        [name]="item.icon"
+        [class]="'status-chart__icon--' + item.status"
+        aria-hidden="true"
+      />
+      <span class="status-chart__label">{{ item.label }}</span>
+      <app-money class="status-chart__value" [cents]="item.cents" />
+    </li>
+  }
+</ul>

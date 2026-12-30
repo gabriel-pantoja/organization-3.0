@@ -1,0 +1,69 @@
+<app-page-header heading="Meu perfil" />
+
+<div class="profile__cards">
+  <section hlmCard aria-labelledby="profile-data">
+    <div hlmCardHeader>
+      <h2 id="profile-data" class="profile__subtitle">Seus dados</h2>
+      <p hlmCardDescription class="profile__email">E-mail: {{ user()?.email }}</p>
+    </div>
+
+    <div hlmCardContent>
+      <form [formRoot]="namesForm" class="profile__form">
+        <div hlmField>
+          <label hlmFieldLabel for="firstName">Nome</label>
+          <input
+            hlmInput
+            id="firstName"
+            type="text"
+            autocomplete="given-name"
+            class="profile__control"
+            [formField]="namesForm.firstName"
+          />
+          <hlm-field-error>{{ namesForm.firstName().errors()[0]?.message }}</hlm-field-error>
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="lastName">Sobrenome</label>
+          <input
+            hlmInput
+            id="lastName"
+            type="text"
+            autocomplete="family-name"
+            class="profile__control"
+            [formField]="namesForm.lastName"
+          />
+          <hlm-field-error>{{ namesForm.lastName().errors()[0]?.message }}</hlm-field-error>
+        </div>
+
+        <button
+          hlmBtn
+          type="submit"
+          class="profile__control profile__submit"
+          [disabled]="namesForm().submitting()"
+          [attr.aria-busy]="namesForm().submitting()"
+        >
+          @if (namesForm().submitting()) {
+            <hlm-spinner aria-hidden="true" />
+          }
+          Salvar dados
+        </button>
+        <p role="status" class="profile__status">{{ namesSaved() }}</p>
+        <p role="alert" class="profile__error">{{ namesFailure() }}</p>
+      </form>
+    </div>
+  </section>
+
+  <hlm-dialog>
+    <button hlmBtn hlmDialogTrigger type="button" variant="outline" class="profile__control">
+      Alterar senha
+    </button>
+
+    <hlm-dialog-content *hlmDialogPortal="let ctx" closeLabel="Fechar">
+      <hlm-dialog-header>
+        <h2 hlmDialogTitle>Alterar senha</h2>
+        <p hlmDialogDescription>Informe a senha atual e escolha uma nova.</p>
+      </hlm-dialog-header>
+      <app-change-password />
+    </hlm-dialog-content>
+  </hlm-dialog>
+</div>

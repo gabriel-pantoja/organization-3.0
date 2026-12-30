@@ -1,0 +1,30 @@
+@reference '../../../../styles.css';
+
+.user-menu__avatar {
+  @apply bg-sidebar-accent text-sidebar-accent-foreground grid size-11 cursor-pointer place-items-center rounded-full text-sm font-medium lg:size-9;
+}
+
+.user-menu__panel {
+  @apply bg-popover text-popover-foreground border-border my-1 flex w-48 flex-col rounded-lg border p-1;
+}
+
+.user-menu__group {
+  @apply border-border mt-1 flex flex-col border-t pt-1;
+}
+
+.user-menu__heading {
+  @apply text-muted-foreground px-2 py-1 text-xs;
+}
+
+/* Área de toque maior no celular. */
+.user-menu__item {
+  @apply hover:bg-accent focus-visible:bg-accent flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm lg:min-h-9;
+}
+
+.user-menu__item--current {
+  @apply font-medium;
+}
+
+.user-menu__check--hidden {
+  @apply invisible;
+}

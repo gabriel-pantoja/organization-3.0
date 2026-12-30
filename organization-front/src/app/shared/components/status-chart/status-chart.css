@@ -1,0 +1,37 @@
+@reference '../../../../styles.css';
+
+:host {
+  @apply flex flex-col gap-4;
+}
+
+.status-chart__empty {
+  @apply text-muted-foreground text-sm;
+}
+
+.status-chart__legend {
+  @apply flex flex-col gap-2 text-sm;
+}
+
+.status-chart__item {
+  @apply flex items-center gap-2;
+}
+
+.status-chart__label {
+  @apply flex-1;
+}
+
+.status-chart__value {
+  @apply font-medium tabular-nums;
+}
+
+.status-chart__icon--paid {
+  @apply text-success;
+}
+
+.status-chart__icon--pending {
+  @apply text-warning;
+}
+
+.status-chart__icon--overdue {
+  @apply text-destructive;
+}

@@ -83,6 +83,7 @@
     "schematicCollections": [
       "angular-eslint"
     ],
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": false
   }
 }

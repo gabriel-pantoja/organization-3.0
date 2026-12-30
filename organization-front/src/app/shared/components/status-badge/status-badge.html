@@ -1,0 +1,4 @@
+<span class="badge" [class]="'badge--' + status()">
+  <ng-icon [name]="view().icon" aria-hidden="true" />
+  {{ dueToday() ? 'Vence hoje' : view().text }}
+</span>

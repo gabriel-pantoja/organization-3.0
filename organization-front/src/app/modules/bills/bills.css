@@ -1,0 +1,58 @@
+@reference '../../../styles.css';
+
+.bills__control,
+.bills__button {
+  @apply touch-target;
+}
+
+.bills__month {
+  @apply mt-4 flex items-center gap-2;
+}
+
+.bills__month-name {
+  @apply min-w-44 text-center font-medium first-letter:uppercase;
+}
+
+.bills__filters {
+  @apply mt-4 grid grid-cols-2 gap-2 sm:max-w-md;
+}
+
+.bills__filter {
+  @apply flex flex-col gap-1 text-sm;
+}
+
+.bills__error {
+  @apply text-destructive mt-2 empty:hidden;
+}
+
+.bills__state {
+  @apply mt-4;
+}
+
+.bills__list {
+  @apply mt-4 flex flex-col gap-2;
+}
+
+.bills__row {
+  @apply bg-card border-border hover:border-ring/50 flex flex-wrap items-center gap-3 rounded-xl border p-3 transition-colors;
+}
+
+.bills__info {
+  @apply min-w-40 flex-1;
+}
+
+.bills__description {
+  @apply font-medium break-words;
+}
+
+.bills__details {
+  @apply text-muted-foreground text-sm;
+}
+
+.bills__amount {
+  @apply font-bold tabular-nums;
+}
+
+.bills__actions {
+  @apply flex w-full flex-wrap justify-end gap-1 lg:w-auto;
+}

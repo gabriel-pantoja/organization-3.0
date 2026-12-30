@@ -1,0 +1,12 @@
+@if (opening()) {
+  <div role="status" class="app__opening">
+    <hlm-spinner class="app__spinner" aria-hidden="true" />
+    <p>Carregando…</p>
+  </div>
+} @else if (navigating()) {
+  <div role="status" class="app__progress">
+    <span class="app__progress-label">Carregando…</span>
+  </div>
+}
+
+<router-outlet />

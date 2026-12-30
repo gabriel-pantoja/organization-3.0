@@ -34,13 +34,13 @@ export class LoginDto {
 
 Request DTOs are purely `class-validator`, with zero `@ApiProperty`. The plugin runs in `nest build` / `nest start`, not in Vitest.
 
-`@nestjs/swagger`, `class-validator` and `class-transformer` are installed in Phase 01.
+`@nestjs/swagger`, `class-validator` and `class-transformer` are installed. The global `ValidationPipe` is configured in `organization-api/src/app.setup.ts`.
 
 ### When `@ApiProperty` is required
 
 Annotate fields explicitly when the plugin cannot infer them:
 
-- **Response DTOs** — shapes that are not validated input have no `class-validator` decorators, so the plugin has nothing to introspect. Every field needs `@ApiProperty`. Example: the error envelope in `organization-api/src/common/openapi/api-error-envelope.dto.ts`.
+- **Response DTOs** — shapes that are not validated input have no `class-validator` decorators, so the plugin has nothing to introspect. Every field needs `@ApiProperty`. Example: the error envelope in `organization-api/src/core/openapi/api-error-envelope.dto.ts`.
 - **Polymorphic / union types** (e.g., `string | string[]`, `oneOf`) — the plugin does not infer unions. Use `@ApiProperty({ oneOf: [...] })`.
 - **Optional / nullable fields on a response DTO** — declare `@ApiProperty({ required: false, nullable: true })`.
 - **Controlled `example`** that differs from the inferred type (UUID, ISO date, formatted slug, etc.).

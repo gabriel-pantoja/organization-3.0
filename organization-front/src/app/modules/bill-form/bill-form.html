@@ -1,0 +1,88 @@
+<app-page-header [heading]="editing ? 'Editar débito' : 'Cadastrar débito'" />
+
+@if (notFound()) {
+  <p role="alert" class="bill-form__error">Conta não encontrada.</p>
+  <a hlmBtn variant="outline" routerLink="/bills" class="bill-form__button bill-form__back">
+    Voltar para Contas
+  </a>
+} @else if (screen.error()) {
+  <app-load-error message="Não foi possível carregar o formulário." (retry)="screen.reload()" />
+} @else if (!screen.hasValue()) {
+  <app-loading />
+} @else {
+  <form [formRoot]="billForm" class="bill-form" animate.enter="fade-in">
+    <div hlmField>
+      <label hlmFieldLabel for="description">Descrição</label>
+      <input
+        hlmInput
+        id="description"
+        type="text"
+        class="bill-form__control"
+        [formField]="billForm.description"
+      />
+      <hlm-field-error>{{ billForm.description().errors()[0]?.message }}</hlm-field-error>
+    </div>
+    <div hlmField>
+      <label hlmFieldLabel for="amount">Valor (R$)</label>
+      <input
+        #amountField
+        hlmInput
+        id="amount"
+        type="text"
+        inputmode="numeric"
+        placeholder="0,00"
+        class="bill-form__control"
+        [formField]="billForm.amount"
+        (input)="formatAmount(amountField)"
+      />
+      <hlm-field-error>{{ billForm.amount().errors()[0]?.message }}</hlm-field-error>
+    </div>
+    <div hlmField>
+      <label hlmFieldLabel for="dueDate">Vencimento</label>
+      <input
+        hlmInput
+        id="dueDate"
+        type="date"
+        class="bill-form__control"
+        [formField]="billForm.dueDate"
+      />
+      <hlm-field-error>{{ billForm.dueDate().errors()[0]?.message }}</hlm-field-error>
+    </div>
+    <div hlmField>
+      <label hlmFieldLabel for="categoryId">Categoria (opcional)</label>
+      <select hlmInput id="categoryId" class="bill-form__control" [formField]="billForm.categoryId">
+        <option value="">Sem categoria</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      <hlm-field-error>{{ billForm.categoryId().errors()[0]?.message }}</hlm-field-error>
+    </div>
+
+    <p role="alert" class="bill-form__error">{{ failure() }}</p>
+
+    <div class="bill-form__actions">
+      <a
+        hlmBtn
+        variant="outline"
+        routerLink="/bills"
+        [queryParams]="cancelParams()"
+        class="bill-form__button"
+      >
+        Cancelar
+      </a>
+      <button
+        hlmBtn
+        type="submit"
+        class="bill-form__button"
+        [disabled]="billForm().submitting()"
+        [attr.aria-busy]="billForm().submitting()"
+      >
+        @if (billForm().submitting()) {
+          <hlm-spinner aria-hidden="true" />
+        }
+        Salvar
+      </button>
+    </div>
+  </form>
+}

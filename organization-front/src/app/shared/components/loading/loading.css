@@ -1,0 +1,13 @@
+@reference '../../../../styles.css';
+
+.loading {
+  @apply mt-4 flex flex-col gap-2;
+}
+
+.loading__label {
+  @apply sr-only;
+}
+
+.loading__block {
+  @apply bg-muted h-16 animate-pulse rounded-xl;
+}

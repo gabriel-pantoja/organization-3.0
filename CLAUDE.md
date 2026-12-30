@@ -11,6 +11,8 @@ Contexto global do Organization. Aqui fica o que vale para o projeto inteiro; o 
 | `.claude/skills/` | Guias genéricos de NestJS, TypeORM e Angular |
 | `.mcp.json` | Servidor MCP do Angular CLI |
 | [docs/project-plan.md](docs/project-plan.md) | Escopo, regras de negócio e fases |
+| [docs/api-endpoints.md](docs/api-endpoints.md) | Endpoints da API e para que serve cada um |
+| [docs/database.md](docs/database.md) | Banco de dados: tabelas, migrations e seeds |
 | [docs/design-system/](docs/design-system/README.md) | Cores, fonte, componentes, padrões e telas |
 | [docs/diagrams/software-arch.mermaid](docs/diagrams/software-arch.mermaid) | Arquitetura |
 
@@ -40,7 +42,7 @@ docker compose ps   # o serviço db deve estar "healthy"
 
 Servidores da API e do front só são iniciados quando o usuário pedir explicitamente ("rode o projeto", "suba o servidor"). Comandos que não terminam (servidor, watch) rodam em segundo plano.
 
-O MySQL atende em `127.0.0.1:3307` (a 3306 está ocupada na máquina). Credenciais no `.env` da raiz, nunca commitado; modelo em `.env.example`. Valores com espaços ou `< > | &` vão entre aspas, porque o arquivo é lido pelo Compose e também será lido pela API (Fase 01).
+O MySQL atende em `127.0.0.1:3307` (a 3306 está ocupada na máquina). Credenciais no `.env` da raiz, nunca commitado; modelo em `.env.example`. Valores com espaços ou `< > | &` vão entre aspas, porque o arquivo é lido pelo Compose e também será lido pela API (Fase 09).
 
 ## Convenções
 
@@ -48,6 +50,7 @@ O MySQL atende em `127.0.0.1:3307` (a 3306 está ocupada na máquina). Credencia
 - Valores em dinheiro são inteiros em centavos, do banco até a tela. A formatação em reais acontece só na exibição.
 - Vencimentos são datas sem hora (`AAAA-MM-DD`). "Hoje" é calculado em `America/Sao_Paulo`.
 - Um usuário nunca acessa dados de outro.
+- Tudo que for implementado no front tem animação discreta: decida já no planejamento como entra, sai e responde à interação. Ver [movimento](docs/design-system/movimento.md).
 
 ## Precedência
 
@@ -58,6 +61,10 @@ As skills são genéricas. Quando divergirem, valem os `CLAUDE.md` e as regras d
 - `synchronize` fica sempre desligado, inclusive em desenvolvimento.
 - Services lançam exceções de domínio, não exceções HTTP.
 - Não há `AGENTS.md`; use os arquivos em `rules/` de cada skill.
+
+## Ordem de desenvolvimento
+
+Primeiro todo o front (fases 01 a 08, com dados simulados), depois toda a API (09 a 16) e por fim a integração e a entrega (17 a 26). Não misture trabalho de front e de API na mesma tarefa antes da fase 17. Detalhes no [plano](docs/project-plan.md).
 
 ## Princípios
 
@@ -75,6 +82,7 @@ Uma mudança só está concluída quando, nas aplicações afetadas:
 3. A checagem de tipos sai com código 0. Erro de compilação não fica para depois.
 4. O lint passa (onde houver).
 5. O build funciona.
+6. No front, o que foi criado ou alterado está animado conforme o [movimento](docs/design-system/movimento.md).
 
 Os comandos de cada item estão no `CLAUDE.md` de cada aplicação.
 
@@ -90,6 +98,18 @@ Os comandos de cada item estão no `CLAUDE.md` de cada aplicação.
 - Não misturar mudança cosmética com mudança funcional.
 - O que surgir fora do escopo vira tarefa separada.
 
-## Documentação de bibliotecas
+## Antes de implementar
 
-Antes de implementar algo com biblioteca, confira a versão no `package.json` e consulte a documentação pelo MCP **context7**. Se a documentação não corresponder à versão instalada, avise antes de continuar. Dispensável para operações triviais já usadas no projeto.
+Vale para a API e para o front. Antes de escrever ou alterar código:
+
+1. **Regras:** leia os arquivos de `.claude/rules/` cujo `paths` cobre o que vai ser criado ou alterado. Eles só carregam sozinhos quando o arquivo é aberto ou editado pelas ferramentas de edição, não por script no terminal. Para arquivo novo, leia antes de criar.
+2. **Skills:** abra os arquivos de referência que tratam do assunto, não só o índice.
+
+   | Aplicação | Skills | Arquivos | Também |
+   |---|---|---|---|
+   | API | `nestjs-best-practices`, `typeorm` | `rules/` de cada uma | |
+   | Front | `angular-developer` | `references/` | MCP do Angular CLI (`get_best_practices`) |
+
+3. **Documentação da biblioteca:** confira a versão no `package.json` e consulte o MCP **context7**. Se a documentação não corresponder à versão instalada, avise antes de continuar. Dispensável para operações triviais já usadas no projeto.
+
+Edite o código com as ferramentas de edição, não por script. Ao encerrar, diga o que foi consultado e o que não foi.

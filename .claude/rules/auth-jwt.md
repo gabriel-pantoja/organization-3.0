@@ -1,6 +1,8 @@
 ---
 paths:
-  - 'organization-api/src/auth/**'
+  - 'organization-api/src/modules/auth/**'
+  - 'organization-api/src/core/security/**'
+  - 'organization-api/src/core/guards/**'
 description: 'JWT and refresh-token rotation rules'
 ---
 
@@ -69,7 +71,7 @@ Do **not** widen the config field type to `string` — keep the cast localized t
 
 ## Global JWT Guard Registration
 
-This module is responsible for registering `JwtAuthGuard` as `APP_GUARD`. The decision that *every* endpoint is protected by default — and the `@Public()` opt-out convention used by all other controllers — is documented in `nestjs-controllers.md`. Keep the registration here in sync: if the global guard is ever removed or replaced, update `nestjs-controllers.md` accordingly.
+`CoreModule` (`src/core/core.module.ts`) is responsible for registering `JwtAuthGuard` as `APP_GUARD`. The decision that *every* endpoint is protected by default — and the `@Public()` opt-out convention used by all other controllers — is documented in `nestjs-controllers.md`. Keep the registration here in sync: if the global guard is ever removed or replaced, update `nestjs-controllers.md` accordingly.
 
 ## Rate Limiting
 

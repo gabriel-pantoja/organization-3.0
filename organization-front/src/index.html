@@ -5,7 +5,8 @@
     <title>Organization</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <script>
       // Aplica o tema antes de o Angular iniciar, para a tela não piscar.
       // Sem escolha gravada ("light" ou "dark" em localStorage), segue o sistema.
@@ -27,6 +28,9 @@
     </script>
   </head>
   <body>
-    <app-root></app-root>
+    <app-root>
+      <!-- Enquanto o JavaScript baixa; o Angular substitui ao iniciar. -->
+      <p role="status" style="margin-top: 45vh; text-align: center">Carregando…</p>
+    </app-root>
   </body>
 </html>

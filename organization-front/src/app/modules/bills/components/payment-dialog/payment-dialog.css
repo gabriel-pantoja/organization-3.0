@@ -1,0 +1,17 @@
+@reference '../../../../../styles.css';
+
+.payment {
+  @apply flex flex-col gap-4;
+}
+
+.payment__moment {
+  @apply grid grid-cols-2 gap-2;
+}
+
+.payment__control {
+  @apply touch-target;
+}
+
+.payment__error {
+  @apply text-destructive empty:hidden;
+}

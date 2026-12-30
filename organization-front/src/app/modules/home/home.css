@@ -1,0 +1,41 @@
+@reference '../../../styles.css';
+
+.home__summary {
+  @apply mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4;
+}
+
+.home__charts {
+  @apply mt-4 grid gap-3 xl:grid-cols-2;
+}
+
+.home__panel {
+  @apply bg-card border-border flex min-w-0 flex-col gap-4 rounded-xl border p-4;
+}
+
+.home__section {
+  @apply mt-6;
+}
+
+.home__heading {
+  @apply text-lg font-semibold;
+}
+
+.home__list {
+  @apply mt-2 flex flex-col gap-2;
+}
+
+.home__row {
+  @apply bg-card border-border hover:bg-accent active:bg-muted transition-colors flex flex-wrap items-center gap-3 rounded-xl border p-3;
+}
+
+.home__description {
+  @apply min-w-32 flex-1 font-medium break-words;
+}
+
+.home__date {
+  @apply text-muted-foreground text-sm;
+}
+
+.home__amount {
+  @apply font-bold tabular-nums;
+}

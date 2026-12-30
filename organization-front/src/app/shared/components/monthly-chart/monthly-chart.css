@@ -1,0 +1,9 @@
+@reference '../../../../styles.css';
+
+.monthly-chart__empty {
+  @apply text-muted-foreground text-sm;
+}
+
+.monthly-chart__values {
+  @apply sr-only;
+}

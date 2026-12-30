@@ -2,7 +2,7 @@
 
 Direção escolhida: **B · Índigo** — visual de fintech, roxo como cor de ação, números em destaque.
 
-> **Situação:** base aplicada no front (tokens, fonte, temas) e visual da tela "Entrar". O restante é especificação.
+> **Situação:** aplicado no front (fases 01 a 08), com dados simulados. Ainda não conferido no navegador pela [lista de acessibilidade](acessibilidade.md#conferir-antes-de-encerrar-uma-tela).
 
 ## Documentos
 
@@ -10,6 +10,7 @@ Direção escolhida: **B · Índigo** — visual de fintech, roxo como cor de a�
 |---|---|
 | [tokens.md](tokens.md) | Cores (claro e escuro), fonte, espaçamento, raios, sombras, movimento |
 | [componentes.md](componentes.md) | Componentes, variantes e estados |
+| [movimento.md](movimento.md) | Animações: princípios, durações, receitas e ideias |
 | [padroes.md](padroes.md) | Formatos, layout responsivo, formulários, carregamento, vazios e erros |
 | [acessibilidade.md](acessibilidade.md) | Requisitos mínimos e lista de conferência |
 | [telas.md](telas.md) | Estrutura de cada tela |

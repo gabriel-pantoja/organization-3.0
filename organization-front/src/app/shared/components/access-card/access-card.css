@@ -1,0 +1,21 @@
+@reference '../../../../styles.css';
+
+.access {
+  @apply grid min-h-dvh place-items-center p-4 lg:p-8;
+}
+
+.access__card {
+  @apply w-full max-w-sm;
+}
+
+.access__brand {
+  @apply mb-4 justify-self-center;
+}
+
+.access__title {
+  @apply text-xl font-bold md:text-2xl;
+}
+
+.access__content {
+  @apply flex flex-col gap-4;
+}

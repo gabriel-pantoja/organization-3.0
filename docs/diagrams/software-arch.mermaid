@@ -8,5 +8,5 @@ flowchart LR
     user --> front
     front -->|REST / JSON| api
     api -->|SQL| db
-    api -->|recuperação de senha e lembretes| smtp
+    api -->|definição e recuperação de senha, lembretes| smtp
     smtp -->|e-mail| user

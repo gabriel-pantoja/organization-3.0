@@ -1,0 +1,113 @@
+<app-page-header heading="Contas">
+  <a hlmBtn routerLink="/bills/new" class="bills__button">Nova conta</a>
+</app-page-header>
+
+<div class="bills__month">
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    class="bills__button"
+    aria-label="Mês anterior"
+    (click)="shiftMonth(-1)"
+  >
+    ‹
+  </button>
+  <p class="bills__month-name" aria-live="polite">{{ monthName() }}</p>
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    class="bills__button"
+    aria-label="Próximo mês"
+    (click)="shiftMonth(1)"
+  >
+    ›
+  </button>
+</div>
+
+<div class="bills__filters">
+  <label class="bills__filter">
+    Situação
+    <select hlmInput class="bills__control" [formField]="filterForm.status">
+      <option value="">Todas</option>
+      @for (status of statuses; track status.value) {
+        <option [value]="status.value">{{ status.label }}</option>
+      }
+    </select>
+  </label>
+  <label class="bills__filter">
+    Categoria
+    <select hlmInput class="bills__control" [formField]="filterForm.categoryId">
+      <option value="">Todas</option>
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+<p role="alert" class="bills__error">{{ failure() }}</p>
+
+@if (loadFailed()) {
+  <app-load-error message="Não foi possível carregar as contas." (retry)="retry()" />
+} @else if (loading()) {
+  <app-loading />
+} @else if (filteredOut()) {
+  <app-empty-state
+    class="bills__state"
+    message="Nenhuma conta com esses filtros."
+    animate.enter="fade-in"
+  >
+    <button hlmBtn type="button" variant="outline" class="bills__button" (click)="clearFilters()">
+      Limpar filtros
+    </button>
+  </app-empty-state>
+} @else {
+  <ul class="bills__list" animate.enter="fade-in">
+    @for (row of rows(); track row.bill.id) {
+      <li class="bills__row" animate.enter="fade-in" animate.leave="list-leave">
+        <div class="bills__info">
+          <p class="bills__description">{{ row.bill.description }}</p>
+          <p class="bills__details">
+            {{ row.category }} · vence em <app-due-date [date]="row.bill.dueDate" />
+          </p>
+          @if (row.bill.paidAt; as paidAt) {
+            <p class="bills__details bills__payment">
+              Paga em <app-due-date [date]="paidAt" />{{ row.payment }}
+            </p>
+          }
+        </div>
+        <app-status-badge [status]="row.status" [dueToday]="row.dueToday" />
+        <app-money class="bills__amount" [cents]="row.bill.amountCents" />
+        <div class="bills__actions">
+          @if (row.bill.paidAt) {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              class="bills__button"
+              [attr.aria-label]="'Desmarcar ' + row.bill.description"
+              (click)="unpay(row.bill)"
+            >
+              Desmarcar
+            </button>
+          } @else {
+            <app-payment-dialog [bill]="row.bill" (paid)="reload()" />
+          }
+          <a
+            hlmBtn
+            variant="ghost"
+            class="bills__button"
+            [routerLink]="['/bills', row.bill.id, 'edit']"
+            [attr.aria-label]="'Editar ' + row.bill.description"
+            >Editar</a
+          >
+          <app-confirm-delete [name]="row.bill.description" (confirmed)="remove(row.bill)" />
+        </div>
+      </li>
+    } @empty {
+      <li><app-empty-state message="Nenhuma conta encontrada neste mês." /></li>
+    }
+  </ul>
+}

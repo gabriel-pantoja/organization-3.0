@@ -1,0 +1,30 @@
+<hlm-alert-dialog>
+  <button
+    hlmBtn
+    hlmAlertDialogTrigger
+    type="button"
+    variant="ghost"
+    class="confirm__button"
+    [attr.aria-label]="'Excluir ' + name()"
+  >
+    Excluir
+  </button>
+
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Excluir {{ name() }}?</h2>
+      <p hlmAlertDialogDescription>{{ warning() }}</p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel class="confirm__button">Cancelar</button>
+      <button
+        hlmAlertDialogAction
+        variant="destructive"
+        class="confirm__button confirm__yes"
+        (click)="ctx.close(); confirmed.emit()"
+      >
+        Excluir
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

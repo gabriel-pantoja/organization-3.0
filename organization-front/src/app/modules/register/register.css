@@ -1,0 +1,31 @@
+@reference '../../../styles.css';
+
+.register__form {
+  @apply flex flex-col gap-4;
+}
+
+.register__input,
+.register__link,
+.register__submit {
+  @apply touch-target;
+}
+
+.register__link {
+  @apply px-0;
+}
+
+.register__submit {
+  @apply w-full;
+}
+
+.register__status {
+  @apply text-muted-foreground text-center empty:hidden;
+}
+
+.register__error {
+  @apply text-destructive text-center empty:hidden;
+}
+
+.register__signin {
+  @apply text-muted-foreground flex items-center justify-center gap-1;
+}

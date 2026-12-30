@@ -22,6 +22,8 @@
     "@ng-icons/core": "^36.2.1",
     "@ng-icons/lucide": "^36.2.1",
     "@spartan-ng/brain": "^1.11.3",
+    "@tanstack/angular-charts": "0.16.0",
+    "@tanstack/charts": "0.16.0",
     "class-variance-authority": "^0.7.0",
     "cn": "^0.5.2",
     "rxjs": "~7.8.0",
