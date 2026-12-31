@@ -4,3 +4,7 @@ node_modules/
 dist/
 .angular/
 coverage/
+
+# Backup do sistema antigo e script de importação (dados reais)
+teamcode_db_organization_*.sql
+migracao/
