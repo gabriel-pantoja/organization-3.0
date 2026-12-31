@@ -21,5 +21,18 @@ services:
       retries: 20
       start_period: 30s
 
+  # Recebe os e-mails em desenvolvimento; nada sai da máquina.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # caixa de entrada no navegador
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   db-data:

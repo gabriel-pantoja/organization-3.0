@@ -38,12 +38,12 @@ Só a infraestrutura roda no Docker. API e front rodam direto na máquina.
 
 ```bash
 docker compose up -d --wait
-docker compose ps   # o serviço db deve estar "healthy"
+docker compose ps   # db e mailpit devem estar "healthy"
 ```
 
 Servidores da API e do front só são iniciados quando o usuário pedir explicitamente ("rode o projeto", "suba o servidor"). Comandos que não terminam (servidor, watch) rodam em segundo plano.
 
-O MySQL atende em `127.0.0.1:3307` (a 3306 está ocupada na máquina). Credenciais no `.env` da raiz, nunca commitado; modelo em `.env.example`. Valores com espaços ou `< > | &` vão entre aspas, porque o arquivo é lido pelo Compose e também será lido pela API (Fase 09).
+O MySQL atende em `127.0.0.1:3307` (a 3306 está ocupada na máquina). O Mailpit recebe os e-mails em `127.0.0.1:1025` e os mostra em <http://localhost:8025>. Credenciais no `.env` da raiz, nunca commitado; modelo em `.env.example`. Valores com espaços ou `< > | &` vão entre aspas, porque o arquivo é lido pelo Compose e também será lido pela API (Fase 09).
 
 ## Convenções
 

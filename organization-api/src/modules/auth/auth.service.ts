@@ -111,7 +111,7 @@ export class AuthService {
   private async sendPasswordLink({ id, email }: User): Promise<void> {
     const { token, tokenId } = await this.passwordTokens.create(id);
     await this.users.setPasswordTokenId(id, tokenId);
-    await this.passwordLinks.send(email, token);
+    this.passwordLinks.send(email, token);
   }
 
   private getFallbackHash(): Promise<string> {

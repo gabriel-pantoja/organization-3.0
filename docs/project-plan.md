@@ -71,6 +71,7 @@ Principais, na versão instalada em 25/12/2026. A lista completa está no `packa
 | API | Banco | `@nestjs/typeorm` 12.0, `typeorm` 1.1, `mysql2` 3.27 |
 | API | Documentação | `@nestjs/swagger` 12.2 |
 | API | Token e senha | `@nestjs/jwt` 12.0, `argon2` 0.45 |
+| API | E-mail | `@nestjs-modules/mailer` 4.0, `nodemailer` 11.4, `handlebars` 4.7 |
 | API | Testes e qualidade | `vitest` 4.1, `supertest` 7.3, `oxlint` 1.99, `prettier` 3.10 |
 | Front | Framework | Angular 22.3, `@angular/cdk` 22.3, `rxjs` 7.8 |
 | Front | Interface | `tailwindcss` 4.3, `@spartan-ng/brain` 1.11, `@ng-icons/lucide` 36.2, Geist 5.3 |
@@ -164,7 +165,7 @@ Siga o fluxo de [criação de conta](#criação-de-conta).
 - [x] Cadastro com nome, sobrenome e e-mail, sem senha; e-mail já cadastrado responde 409
 - [x] Endpoint que recebe o token do link e a senha nova (o id sai do token verificado, nunca do corpo); senha com no mínimo 8 caracteres
 
-O envio do e-mail foi para o [backlog](#8-backlog). Enquanto isso, o link aparece no log da API em desenvolvimento.
+O link é enviado por e-mail (em desenvolvimento, para o Mailpit).
 
 #### Fase 11 — Login e sessão
 - [x] Login, logout e renovação da sessão
@@ -175,7 +176,7 @@ O envio do e-mail foi para o [backlog](#8-backlog). Enquanto isso, o link aparec
 #### Fase 12 — Recuperação de senha
 - [x] Endpoint de [recuperação de senha](#recuperação-de-senha), que recebe o e-mail e gera o link
 
-O envio por e-mail segue no [backlog](#8-backlog).
+O link é enviado por e-mail.
 
 #### Fase 13 — Perfil
 - [x] `PATCH /api/users/me`: altera só nome e sobrenome do usuário da sessão (o id sai da sessão, nunca do corpo)
@@ -201,7 +202,7 @@ Cada fase de integração troca os dados simulados de uma tela por chamadas à A
 - [x] Tela Criar conta envia nome, sobrenome e e-mail e avisa para conferir o e-mail, ou que o e-mail já está cadastrado
 - [x] Link do e-mail abre a tela Nova senha no front, que envia o token e a senha para a API
 
-O e-mail ainda não é enviado e o fluxo não foi testado de ponta a ponta: os dois estão no [backlog](#8-backlog).
+Fluxo testado de ponta a ponta: conta criada, e-mail recebido no Mailpit, senha definida e entrada.
 
 #### Fase 18 — Integração: login e sessão
 - [x] `SessionService` chama login, logout e `GET /api/auth/me`; sai a conta de teste
@@ -211,7 +212,7 @@ O e-mail ainda não é enviado e o fluxo não foi testado de ponta a ponta: os d
 #### Fase 19 — Integração: recuperação de senha
 - [x] Modal envia o e-mail para a API
 
-O e-mail ainda não é enviado e o fluxo não foi testado de ponta a ponta: os dois estão no [backlog](#8-backlog).
+Fluxo testado de ponta a ponta: link pedido, e-mail recebido no Mailpit, senha nova cadastrada e entrada.
 
 #### Fase 20 — Integração: meu perfil
 - [x] `SessionService.updateProfile` chama `PATCH /api/users/me` (dados do perfil)
@@ -245,7 +246,6 @@ O e-mail ainda não é enviado e o fluxo não foi testado de ponta a ponta: os d
 
 Ideias e pendências que surgirem fora do escopo da tarefa do momento. Cada item vira uma tarefa separada; ao entrar numa fase, sai daqui.
 
-- [ ] Enviar por e-mail o link para definir a senha, no lugar do log (`PasswordLinkSender`), com biblioteca de envio e, em desenvolvimento, Mailpit no Docker (proposta). As fases 17 e 19 dependem disso para o fluxo completo. Ao fazer, o envio não pode atrasar nem falhar a resposta de `POST /api/auth/password-links`, para não revelar quais e-mails têm conta
-- [ ] Testar o fluxo de ponta a ponta: criar conta, receber o e-mail, definir a senha e entrar; e o da recuperação: pedir o link, receber o e-mail, cadastrar a senha nova e entrar (depois do envio de e-mail)
+- [ ] No deploy, escolher o servidor SMTP real, preencher as variáveis `MAIL_*` e conferir o e-mail nos clientes mais usados (Gmail, Outlook)
 - [ ] No deploy, configurar `trust proxy` na API: atrás de um proxy, todos chegam com o mesmo endereço e dividem o limite de requisições
 - [ ] No deploy: limite de requisições em armazenamento compartilhado (se houver mais de uma instância), `poolSize` e TLS na conexão com o banco, e log em JSON ([auditoria](auditoria-api.md#para-o-deploy-fase-26))

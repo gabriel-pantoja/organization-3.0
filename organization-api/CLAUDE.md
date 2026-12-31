@@ -19,7 +19,7 @@ Especificação técnica da API do Organization. O contexto geral (produto, conv
 
 ## Ambiente
 
-A API roda na máquina; só o banco roda no Docker. Antes de rodar testes com banco ou o servidor, suba o banco **na raiz do repositório** e confirme que responde:
+A API roda na máquina; só o banco e o Mailpit (e-mails, em <http://localhost:8025>) rodam no Docker. Antes de rodar testes com banco ou o servidor, suba o banco **na raiz do repositório** e confirme que responde:
 
 ```bash
 docker compose up -d --wait
@@ -28,7 +28,7 @@ docker compose exec db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h127.0.0.1 -u"$
 
 O servidor só é iniciado quando o usuário pedir explicitamente.
 
-A API e a CLI de migrations leem o `.env` da raiz (modelo em `.env.example`). Toda variável nova entra em `src/core/config/env.validation.ts` e no `.env.example`; sem as obrigatórias, a API não sobe. `JWT_SECRET` (32 caracteres ou mais) assina os tokens; `APP_URL` é o endereço do front usado nos links.
+A API e a CLI de migrations leem o `.env` da raiz (modelo em `.env.example`). Toda variável nova entra em `src/core/config/env.validation.ts` e no `.env.example`; sem as obrigatórias, a API não sobe. `JWT_SECRET` (32 caracteres ou mais) assina os tokens; `APP_URL` é o endereço do front usado nos links. `MAIL_*` configura o SMTP (padrão: Mailpit); os templates de e-mail são arquivos `.hbs` na pasta `templates/` do módulo.
 
 Os testes usam o banco `organization_test`, definido nos arquivos do Vitest. Ele é criado por `docker/mysql/init/` quando o volume é novo. Em um volume antigo, rode uma vez, na raiz:
 

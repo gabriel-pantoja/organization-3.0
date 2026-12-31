@@ -4,6 +4,7 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUrl,
   MinLength,
@@ -54,6 +55,29 @@ export class EnvironmentVariables {
   /** Endereço do front, usado nos links enviados à pessoa. */
   @IsUrl({ require_tld: false, require_protocol: true })
   APP_URL: string = 'http://localhost:4200';
+
+  /** Servidor SMTP. O padrão é o Mailpit do Docker. */
+  @IsString()
+  @IsNotEmpty()
+  MAIL_HOST: string = '127.0.0.1';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  MAIL_PORT: number = 1025;
+
+  @IsOptional()
+  @IsString()
+  MAIL_USER?: string;
+
+  @IsOptional()
+  @IsString()
+  MAIL_PASSWORD?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  MAIL_FROM: string = 'Organization <nao-responda@organization.local>';
 }
 
 export function validate(

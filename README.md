@@ -6,7 +6,7 @@ Controle de contas a pagar. Angular + NestJS + MySQL.
 
 ```bash
 cp -n .env.example .env     # não sobrescreve um .env existente; troque as senhas
-docker compose up -d --wait # MySQL em 127.0.0.1:3307
+docker compose up -d --wait # MySQL em 127.0.0.1:3307 e e-mails em http://localhost:8025
 ```
 
 API, em um terminal (http://localhost:3000):

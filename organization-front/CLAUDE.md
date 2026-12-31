@@ -164,5 +164,5 @@ Lint, testes, tipos (os dois `tsconfig`) e build passando.
 Ainda não existem; não assuma que funcionam:
 
 - Gráficos: `@tanstack/charts` 0.16.0 é alpha; atualize junto com o spartan e confira a API instalada, não a documentação 1.x
-- Envio de e-mail: o link para definir ou recuperar a senha aparece só no log da API. O front lê o token sem conferir a assinatura
+- O front lê o token do link de senha sem conferir a assinatura; quem confere é a API
 - Pasta `shared/pipes/`, a criar com o primeiro conteúdo

@@ -89,13 +89,9 @@ curl -i -X POST http://localhost:3000/api/auth/register \
 
 ### Onde pegar o link
 
-O envio por e-mail ainda não existe ([backlog](project-plan.md#8-backlog)). Com `NODE_ENV=development`, a API escreve o link no terminal:
+A API envia o link por e-mail (SMTP, variáveis `MAIL_*` do `.env`). Em desenvolvimento, o padrão é o Mailpit do Docker: a caixa de entrada fica em <http://localhost:8025> e nada sai da máquina. O token é o trecho depois de `token=`. O link nunca vai para o log.
 
-```
-[PasswordLinkSender] Password link for maria@example.com: http://localhost:4200/new-password?token=…
-```
-
-Fora de desenvolvimento o link não é registrado em lugar nenhum. O token é o trecho depois de `token=`.
+O envio não é esperado pela resposta: se o servidor de e-mail falhar, a rota responde igual e o erro aparece no log. A pessoa pede outro link em [`POST /api/auth/password-links`](#post-apiauthpassword-links).
 
 ## `PUT /api/auth/password`
 
@@ -134,7 +130,7 @@ curl -i -X PUT http://localhost:3000/api/auth/password \
 | `400` | E-mail inválido |
 | `429` | Limite de requisições |
 
-Pedir o link não muda nada na conta: a senha atual e as sessões continuam valendo até o link ser usado. O envio por e-mail ainda não existe; o link aparece no log, como no [cadastro](#onde-pegar-o-link).
+Pedir o link não muda nada na conta: a senha atual e as sessões continuam valendo até o link ser usado. O link chega por e-mail, como no [cadastro](#onde-pegar-o-link).
 
 ```bash
 curl -i -X POST http://localhost:3000/api/auth/password-links \
