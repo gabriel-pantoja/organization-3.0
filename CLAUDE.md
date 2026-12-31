@@ -12,7 +12,7 @@ Contexto global do Organization. Aqui fica o que vale para o projeto inteiro; o 
 | `.mcp.json` | Servidor MCP do Angular CLI |
 | [docs/project-plan.md](docs/project-plan.md) | Escopo, regras de negócio e fases |
 | [docs/api-endpoints.md](docs/api-endpoints.md) | Endpoints da API e para que serve cada um |
-| [docs/database.md](docs/database.md) | Banco de dados: tabelas, migrations e seeds |
+| [docs/database.md](docs/database.md) | Banco de dados: tabelas, migrations, seeds e script SQL |
 | [docs/pagination.md](docs/pagination.md) | Padrão das listas paginadas, na API e no front |
 | [docs/design-system/](docs/design-system/README.md) | Cores, fonte, componentes, padrões e telas |
 | [docs/diagrams/software-arch.mermaid](docs/diagrams/software-arch.mermaid) | Arquitetura |

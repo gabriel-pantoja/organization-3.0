@@ -1,6 +1,6 @@
 # Banco de dados
 
-MySQL 8.4 no Docker, em `127.0.0.1:3307`. Credenciais no `.env` da raiz (modelo em `.env.example`). **Atualize este documento a cada migration ou seed novo.**
+MySQL 8.4 no Docker, em `127.0.0.1:3307`. Credenciais no `.env` da raiz (modelo em `.env.example`). **Atualize este documento a cada migration ou seed novo, e reescreva o [script SQL](#script-sql) a cada mudança no banco.**
 
 ## Bancos
 
@@ -102,6 +102,33 @@ Todo usuário nasce com Moradia, Alimentação, Transporte, Saúde, Lazer e Outr
 ## Migrations
 
 O schema só muda por migration; `synchronize` fica sempre desligado. Os arquivos ficam em `organization-api/src/database/migrations/`. Os comandos estão no [CLAUDE.md da API](../organization-api/CLAUDE.md#comandos). Uma migration já aplicada não é editada: crie outra.
+
+## Script SQL
+
+[organization-api/src/database/schema.sql](../organization-api/src/database/schema.sql) cria todas as tabelas, sem dados, num banco MySQL **vazio**. Serve para montar o banco sem rodar a API e para ver o schema inteiro num só lugar.
+
+As tabelas declaram `CHARSET=utf8mb4` sem `COLLATE`, porque a `utf8mb4_0900_ai_ci` não existe em versões antigas do MySQL nem em boa parte das do MariaDB. Cada servidor usa a collation padrão dele para `utf8mb4` (no MySQL 8.4, a própria `utf8mb4_0900_ai_ci`).
+
+- **O que faz:** `CREATE TABLE` de `users`, `categories`, `bills`, `refresh_tokens` e `migrations`, nesta ordem, por causa das chaves estrangeiras.
+- **Única inserção:** as linhas de `migrations`, que marcam as migrations como já aplicadas. Sem elas, a API tentaria criar as tabelas de novo.
+- **O que não faz:** não cria o banco nem o usuário, não apaga nada e não insere dados da aplicação. Se uma tabela já existir, para com erro.
+
+Para rodar no container, na raiz do repositório, troque `NOME_DO_BANCO` por um banco vazio em que o usuário do `.env` tenha permissão:
+
+```bash
+docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" NOME_DO_BANCO' < organization-api/src/database/schema.sql
+```
+
+### Como atualizar
+
+Toda mudança no banco (migration nova ou revertida) exige reescrever o script, na mesma tarefa:
+
+1. Gere e aplique a migration (`npm run migration:run`).
+2. Para cada tabela alterada, copie para o script o resultado de `SHOW CREATE TABLE nome;` (veja [Consultar o banco](#consultar-o-banco)), sem o `COLLATE=...` do final.
+3. Acrescente a migration ao `INSERT` do final.
+4. Rode `npm test -- src/database/schema.integration-spec.ts`.
+
+O [teste](../organization-api/src/database/schema.integration-spec.ts) monta o `organization_test` pelas migrations e pelo script e falha se os dois divergirem, ou se faltar uma migration no `INSERT`. A migration nova também precisa estar em `organization-api/test/database.ts`.
 
 ## Seeds
 

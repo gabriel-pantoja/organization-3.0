@@ -2,10 +2,16 @@
 paths:
   - 'organization-api/**/migrations/**'
   - 'organization-api/**/*data-source.ts'
+  - 'organization-api/**/*.entity.ts'
+  - 'organization-api/**/schema.sql'
 description: 'Database migration safety rules'
 ---
 
 # Migration Rules
+
+## Schema Script
+
+Every database change **must** rewrite `organization-api/src/database/schema.sql` in the same task: the table definitions and the `INSERT` into `migrations`. Steps in `docs/database.md` → "Script SQL". `schema.integration-spec.ts` fails when the script and the migrations diverge.
 
 ## Immutability
 

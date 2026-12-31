@@ -165,6 +165,7 @@ Endpoints seguem REST: recursos no plural, métodos e status corretos. Detalhes 
 Tabelas, migrations e seeds estão em [docs/database.md](../docs/database.md). Atualize-o a cada migration ou seed novo.
 
 - O schema só muda por migration; `synchronize` fica desligado.
+- **Toda mudança no banco reescreve [src/database/schema.sql](src/database/schema.sql)** na mesma tarefa, inclusive o registro da migration no `INSERT`. Passos em [docs/database.md](../docs/database.md#como-atualizar).
 - Relações em entidades usam `Relation<T>`, para evitar dependência circular em ESM.
 - Dinheiro: coluna inteira em centavos. Vencimento: coluna `DATE`.
 - Toda consulta de dados do usuário filtra pelo usuário autenticado.
