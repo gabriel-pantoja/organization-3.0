@@ -16,9 +16,11 @@ import { CurrentUser } from '../../core/decorators/current-user.decorator.js';
 import {
   ApiError,
   ApiInvalidInput,
+  ApiPaginatedResponse,
   ApiRateLimited,
   ApiSessionRequired,
 } from '../../core/openapi/api-responses.js';
+import { type Paginated, paginated } from '../../core/pagination/pagination.js';
 import { BillsService } from './bills.service.js';
 import { BillResponseDto } from './dto/bill-response.dto.js';
 import { CreateBillDto } from './dto/create-bill.dto.js';
@@ -53,16 +55,20 @@ export class BillsController {
   @ApiOperation({
     summary: 'Listar contas do mês',
     description:
-      'Ordenadas por vencimento, com filtros opcionais de situação e categoria.',
+      'Paginada: atrasadas, pendentes e pagas, por vencimento, com filtros opcionais de situação e categoria.',
   })
-  @ApiResponse({ status: 200, type: [BillResponseDto] })
+  @ApiPaginatedResponse(BillResponseDto)
   @ApiInvalidInput()
   async list(
     @CurrentUser() userId: string,
-    @Query() { month, status, categoryId }: ListBillsDto,
-  ): Promise<BillResponseDto[]> {
-    const bills = await this.bills.list(userId, month, { status, categoryId });
-    return bills.map((bill) => BillResponseDto.from(bill));
+    @Query() query: ListBillsDto,
+  ): Promise<Paginated<BillResponseDto>> {
+    const { month, status, categoryId } = query;
+    const result = await this.bills.list(userId, month, query, {
+      status,
+      categoryId,
+    });
+    return paginated(result, query, (bill) => BillResponseDto.from(bill));
   }
 
   @Get(':id')

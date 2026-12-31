@@ -24,10 +24,19 @@ describe('BillsService (database)', () => {
       amountCents: 1000,
       dueDate,
     });
+  const listPage = (page: number, limit: number, status?: BillStatus) =>
+    service.list(owner, '2027-02', { page, limit }, { status });
   const dueDates = async (status?: BillStatus) =>
-    (await service.list(owner, '2027-02', { status })).map(
-      (bill) => bill.dueDate,
-    );
+    (await listPage(1, 100, status))[0].map((bill) => bill.dueDate);
+  const pay = (id: string) =>
+    service.update(owner, id, {
+      payment: {
+        date: '2027-02-15',
+        time: '09:05',
+        method: 'boleto',
+        bank: 'itau',
+      },
+    });
 
   beforeAll(async () => {
     await resetTestDatabase();
@@ -81,14 +90,7 @@ describe('BillsService (database)', () => {
     await add('2027-02-14');
     await add('2027-02-15');
     const { id } = await add('2027-02-20');
-    await service.update(owner, id, {
-      payment: {
-        date: '2027-02-15',
-        time: '09:05',
-        method: 'boleto',
-        bank: 'itau',
-      },
-    });
+    await pay(id);
     expect(await service.findOne(owner, id)).toMatchObject({
       paidAt: '2027-02-15',
       paidTime: '09:05:00',
@@ -99,6 +101,37 @@ describe('BillsService (database)', () => {
     expect(await dueDates('overdue')).toEqual(['2027-02-14']);
     expect(await dueDates('pending')).toEqual(['2027-02-15']);
     expect(await dueDates('paid')).toEqual(['2027-02-20']);
+  });
+
+  it('should order unpaid bills before paid ones, across pages', async () => {
+    const paid = await add('2027-02-01');
+    await pay(paid.id);
+    for (const day of ['2027-02-20', '2027-02-10', '2027-02-25']) {
+      await add(day);
+    }
+
+    const [first, total] = await listPage(1, 3);
+    const [second] = await listPage(2, 3);
+
+    expect(total).toBe(4);
+    expect([...first, ...second].map((bill) => bill.dueDate)).toEqual([
+      '2027-02-10',
+      '2027-02-20',
+      '2027-02-25',
+      '2027-02-01',
+    ]);
+  });
+
+  it('should neither repeat nor skip bills with the same due date', async () => {
+    for (let index = 0; index < 5; index++) {
+      await add('2027-02-10');
+    }
+
+    const pages = await Promise.all([1, 2, 3].map((page) => listPage(page, 2)));
+    const ids = pages.flatMap(([bills]) => bills.map((bill) => bill.id));
+
+    expect(new Set(ids).size).toBe(5);
+    expect(ids).toHaveLength(5);
   });
 
   it('should list a date range, with both ends and only for the owner', async () => {

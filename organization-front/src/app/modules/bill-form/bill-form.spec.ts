@@ -56,7 +56,10 @@ describe('BillForm', () => {
     page = harness.routeNativeElement!;
   }
 
-  const list = (month: string) => firstValueFrom(TestBed.inject(BillsService).list(month));
+  const list = async (month: string) => {
+    const service = TestBed.inject(BillsService);
+    return (await firstValueFrom(service.list({ month }, { page: 1, limit: 20 }))).items;
+  };
   const save = () => click(button('Salvar'));
 
   it('explains the missing fields', async () => {
@@ -132,9 +135,9 @@ describe('BillForm', () => {
 
   it('keeps the category when the categories arrive after the bill', async () => {
     const service = TestBed.inject(CategoriesService);
-    const categories = await firstValueFrom(service.list());
+    const categories = await firstValueFrom(service.options());
     const late = new Subject<Category[]>();
-    vi.spyOn(service, 'list').mockReturnValue(late);
+    vi.spyOn(service, 'options').mockReturnValue(late);
 
     // Sem esperar a estabilidade: a tela ainda está carregando.
     const opening = RouterTestingHarness.create('/bills/2/edit');

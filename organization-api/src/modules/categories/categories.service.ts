@@ -2,8 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { isDuplicateKey } from '../../core/database/mysql-error.js';
-import { DEFAULT_CATEGORIES } from './categories.constants.js';
+import {
+  type PageRequest,
+  pageWindow,
+} from '../../core/pagination/pagination.js';
+import { CATEGORY_LIMIT, DEFAULT_CATEGORIES } from './categories.constants.js';
 import { Category } from './entities/category.entity.js';
+import { CategoryLimitReachedError } from './errors/category-limit-reached.error.js';
 import { CategoryNameTakenError } from './errors/category-name-taken.error.js';
 import { CategoryNotFoundError } from './errors/category-not-found.error.js';
 
@@ -23,12 +28,28 @@ export class CategoriesService {
     );
   }
 
-  /** Em ordem alfabética (o collation ignora acentos e maiúsculas). */
-  async list(userId: string): Promise<Category[]> {
+  /**
+   * Uma página em ordem alfabética (o collation ignora acentos e maiúsculas) e
+   * o total.
+   */
+  async list(userId: string, page: PageRequest): Promise<[Category[], number]> {
+    return this.categories.findAndCount({
+      where: { userId },
+      order: { name: 'ASC', id: 'ASC' },
+      ...pageWindow(page),
+    });
+  }
+
+  /** Todas, para os campos de seleção: o limite por pessoa mantém curta. */
+  async options(userId: string): Promise<Category[]> {
     return this.categories.find({ where: { userId }, order: { name: 'ASC' } });
   }
 
   async create(userId: string, name: string): Promise<Category> {
+    // Duas criações simultâneas podem passar do limite por pouco; aceitável.
+    if ((await this.categories.countBy({ userId })) >= CATEGORY_LIMIT) {
+      throw new CategoryLimitReachedError();
+    }
     return this.rejectingRepeatedName(() =>
       this.categories.save(this.categories.create({ userId, name })),
     );

@@ -69,6 +69,7 @@ Veja a [estrutura comum](#estrutura-comum).
 2. Filtros: situação e categoria.
 3. Lista ordenada: atrasadas, pendentes por vencimento, pagas. A paga mostra "Paga em 10/06/2026 às 14:30 · PIX · Nubank".
 4. Linha: descrição, categoria, vencimento, situação, valor e ações.
+5. A lista [rola por dentro](padroes.md#listas-longas), 20 contas por vez.
 
 ## Fase 06 — Meu perfil
 
@@ -85,7 +86,7 @@ O botão **Alterar senha** (`outline`), abaixo do cartão, abre o modal. Os dado
 
 ## Fase 07 — Categorias
 
-Lista com nome e ações de criar, renomear e excluir.
+Lista com nome e ações de criar, renomear e excluir. A lista [rola por dentro](padroes.md#listas-longas). Até 100 categorias por pessoa.
 
 ## Fase 08 — Dashboard
 
@@ -95,5 +96,5 @@ Primeira tela depois do login. No menu, é o item "Dashboard".
 
 1. Quatro indicadores: **Total do mês**, **Pago**, **A vencer** (pendentes não atrasadas) e **Atrasado**.
 2. Gráficos, lado a lado em telas largas e empilhados nas demais: **Situação do mês** (barra com pago, a vencer e atrasado) e **Últimos 6 meses** (colunas com o total de cada mês).
-3. Contas atrasadas dos últimos 6 meses, quando houver.
+3. Contas atrasadas dos últimos 6 meses, quando houver: as 5 mais antigas, o total no título e, havendo mais, "Ver em Contas" (abre o mês da mais antiga, filtrado por atrasadas).
 4. Próximos vencimentos: até 5, do mês atual e do seguinte.

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { throwError } from 'rxjs';
+import { firstValueFrom, throwError } from 'rxjs';
 import { provideFakeData } from '../../../testing/fake-data';
 import { CategoriesService } from '../../core/services/categories';
 import { Categories } from './categories';
@@ -118,6 +118,44 @@ describe('Categories', () => {
     await click(button('Criar'));
 
     expect(page.textContent).toContain('Já existe uma categoria com esse nome.');
+  });
+
+  async function addCategories(count: number) {
+    const service = TestBed.inject(CategoriesService);
+    for (let index = 0; index < count; index++) {
+      await firstValueFrom(service.create(`Extra ${String(index).padStart(2, '0')}`));
+    }
+    await openAgain();
+  }
+
+  it('loads the categories twenty at a time', async () => {
+    await addCategories(20);
+    expect(names()).toHaveLength(20);
+    expect(page.textContent).toContain('Mostrando 20 de 26');
+
+    await click(button('Carregar mais'));
+
+    expect(names()).toHaveLength(26);
+    expect(button('Carregar mais')).toBeUndefined();
+  });
+
+  it('confirms a category created beyond the loaded page', async () => {
+    await addCategories(20);
+
+    await type('#new-category', 'Zoológico');
+    await click(button('Criar'));
+
+    expect(names()).not.toContain('Zoológico');
+    expect(page.textContent).toContain('Categoria criada.');
+  });
+
+  it('explains the limit of categories', async () => {
+    await addCategories(94);
+
+    await type('#new-category', 'Uma a mais');
+    await click(button('Criar'));
+
+    expect(page.textContent).toContain('Você chegou ao limite de 100 categorias.');
   });
 
   it('explains a failure to load and tries again', async () => {

@@ -1,16 +1,27 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
-import type { Bill, BillInput } from '../interfaces/bill';
+import type { Bill, BillInput, BillQuery } from '../interfaces/bill';
+import type { Page, PageRequest } from '../interfaces/page';
 import type { Payment } from '../interfaces/payment';
 
 @Service()
 export class BillsService {
   private readonly http = inject(HttpClient);
 
-  /** Contas com vencimento no mês `AAAA-MM`. */
-  list(month: string): Observable<Bill[]> {
-    return this.http.get<Bill[]>('/api/bills', { params: { month } });
+  /** Contas do mês: atrasadas, pendentes e pagas, por vencimento. */
+  list(
+    { month, status, categoryId }: BillQuery,
+    { page, limit }: PageRequest,
+  ): Observable<Page<Bill>> {
+    const params = {
+      month,
+      page,
+      limit,
+      ...(status && { status }),
+      ...(categoryId && { categoryId }),
+    };
+    return this.http.get<Page<Bill>>('/api/bills', { params });
   }
 
   get(id: string): Observable<Bill> {

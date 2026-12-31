@@ -6,6 +6,7 @@ export const FIELD_LIMITS = {
   passwordMax: 128,
   billDescription: 100,
   categoryName: 40,
+  categoriesPerUser: 100,
   /** Maior valor da coluna `int` do banco. */
   amountCents: 2_147_483_647,
 } as const;

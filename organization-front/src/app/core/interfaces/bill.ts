@@ -16,4 +16,11 @@ export interface Bill {
   bank: Bank | null;
 }
 
+/** Filtros da lista; `month` é `AAAA-MM` e os vazios não são enviados. */
+export interface BillQuery {
+  month: string;
+  status?: string;
+  categoryId?: string;
+}
+
 export type BillInput = Pick<Bill, 'description' | 'amountCents' | 'dueDate' | 'categoryId'>;

@@ -30,14 +30,25 @@ describe('BillsService', () => {
 
   afterEach(() => api.verify());
 
-  it('lists the month asked for', async () => {
-    const listing = firstValueFrom(service.list('2030-01'));
+  it('asks for a page of the month, without empty filters', async () => {
+    const answer = { items: [bill], page: 1, limit: 20, total: 1 };
+    const listing = firstValueFrom(
+      service.list({ month: '2030-01', status: '', categoryId: '' }, { page: 1, limit: 20 }),
+    );
 
-    const call = api.expectOne('/api/bills?month=2030-01');
+    const call = api.expectOne('/api/bills?month=2030-01&page=1&limit=20');
     expect(call.request.method).toBe('GET');
-    call.flush([bill]);
+    call.flush(answer);
 
-    expect(await listing).toEqual([bill]);
+    expect(await listing).toEqual(answer);
+  });
+
+  it('sends the filters of the list', () => {
+    service
+      .list({ month: '2030-01', status: 'paid', categoryId: 'c1' }, { page: 2, limit: 20 })
+      .subscribe();
+
+    api.expectOne('/api/bills?month=2030-01&page=2&limit=20&status=paid&categoryId=c1');
   });
 
   it('gets one bill', async () => {

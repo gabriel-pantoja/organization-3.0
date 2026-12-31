@@ -186,6 +186,26 @@
   }
 }
 
+/* Telas de lista (`data-fill-screen`): a altura é a da janela e o conteúdo se ajusta,
+   para a rolagem ficar dentro da lista. Se a tela for baixa demais, o conteúdo rola. */
+.shell:has([data-fill-screen]) {
+  height: 100dvh;
+}
+
+.shell:has([data-fill-screen]) .shell__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+[data-fill-screen] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* Movimento: ver docs/design-system/movimento.md. */
 .fade-in {
   animation: fade-in var(--motion-enter) ease-out;

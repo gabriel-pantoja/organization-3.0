@@ -25,7 +25,7 @@
 
   @if (overdue().length) {
     <section class="home__section" aria-labelledby="home-overdue" animate.enter="fade-in">
-      <h2 id="home-overdue" class="home__heading">Contas atrasadas</h2>
+      <h2 id="home-overdue" class="home__heading">Contas atrasadas ({{ overdueCount() }})</h2>
       <ul class="home__list">
         @for (bill of overdue(); track bill.id) {
           <li>
@@ -38,6 +38,17 @@
           </li>
         }
       </ul>
+      @if (overdueCount() > overdue().length) {
+        <a
+          hlmBtn
+          variant="link"
+          class="home__more"
+          routerLink="/bills"
+          [queryParams]="overdueParams()"
+        >
+          Ver em Contas
+        </a>
+      }
     </section>
   }
 

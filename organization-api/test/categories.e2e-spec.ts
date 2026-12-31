@@ -27,9 +27,11 @@ describe('Categories (e2e)', () => {
   const remove = (id: string, session = cookies) =>
     server().delete(`/api/categories/${id}`).set('Cookie', session);
   const names = async (session = cookies): Promise<string[]> =>
-    (await list(session).expect(200)).body.map(
+    (await list(session).expect(200)).body.items.map(
       ({ name }: { name: string }) => name,
     );
+  const options = (session = cookies) =>
+    server().get('/api/categories/options').set('Cookie', session);
 
   const signUpAs = (email: string) =>
     signUp(app, links.send, { firstName: 'Maria', lastName: 'Silva', email });
@@ -66,6 +68,24 @@ describe('Categories (e2e)', () => {
     ]);
   });
 
+  it('should page the list and give all of them as options', async () => {
+    const { body } = await list().query({ page: 2, limit: 4 }).expect(200);
+
+    expect(body).toMatchObject({ page: 2, limit: 4, total: 6 });
+    expect(body.items).toEqual([
+      { id: expect.any(String), name: 'Saúde' },
+      { id: expect.any(String), name: 'Transporte' },
+    ]);
+    expect((await options().expect(200)).body).toHaveLength(6);
+  });
+
+  it.each([{ page: 0 }, { limit: 101 }, { limit: 'a' }])(
+    'should reject the list query %o',
+    async (query) => {
+      await list().query(query).expect(400);
+    },
+  );
+
   it('should create, rename and delete a category', async () => {
     const { body: created } = await create({ name: '  Educação ' }).expect(201);
     expect(created).toEqual({ id: expect.any(String), name: 'Educação' });
@@ -92,7 +112,7 @@ describe('Categories (e2e)', () => {
       const { body: listed } = await list();
 
       await create(body).expect(400);
-      await rename(listed[0].id, body).expect(400);
+      await rename(listed.items[0].id, body).expect(400);
     },
   );
 
@@ -118,6 +138,7 @@ describe('Categories (e2e)', () => {
 
   it('should require a session', async () => {
     await list([]).expect(401);
+    await options([]).expect(401);
     await create({ name: 'Pets' }, []).expect(401);
     await rename(unknownId, { name: 'Pets' }, []).expect(401);
     await remove(unknownId, []).expect(401);

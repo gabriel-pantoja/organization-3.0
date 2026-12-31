@@ -1,7 +1,8 @@
 import { IsIn, IsUUID, Matches, ValidateIf } from 'class-validator';
+import { PageQueryDto } from '../../../core/pagination/page-query.dto.js';
 import { BILL_STATUSES, type BillStatus } from '../bill-status.js';
 
-export class ListBillsDto {
+export class ListBillsDto extends PageQueryDto {
   /**
    * Mês do vencimento, `AAAA-MM`
    * @example '2027-01'

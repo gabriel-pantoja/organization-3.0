@@ -63,7 +63,7 @@ describe('UsersService', () => {
   it('should give the new user the default categories', async () => {
     const { id } = await service.create(newUser);
 
-    const names = (await moduleRef.get(CategoriesService).list(id)).map(
+    const names = (await moduleRef.get(CategoriesService).options(id)).map(
       ({ name }) => name,
     );
     expect(names.sort()).toEqual([...DEFAULT_CATEGORIES].sort());

@@ -60,6 +60,7 @@ ng g @spartan-ng/cli:ui button
 | `app-shell`          | Rota pai das telas com sessão: menu, avatar e saída  | tela no `router-outlet`                |
 | `app-confirm-delete` | Excluir com confirmação (`alert-dialog`)             | `name`, `warning`, evento `confirmed`  |
 | `app-user-menu`      | Avatar com o menu do perfil e do tema                | —                                      |
+| `app-infinite-list`  | Lista com rolagem própria, carregada aos poucos      | `label`, `shown`, `total`, `hasMore`, `loadingMore`, `failure`, evento `more` |
 
 ## Selo de situação
 

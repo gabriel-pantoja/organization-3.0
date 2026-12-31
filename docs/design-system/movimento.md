@@ -24,6 +24,7 @@ Tudo que for implementado no front tem animação. Ao criar ou mudar uma tela ou
 |---|---|
 | Conteúdo que aparece (depois do carregamento, `@if`) | `animate.enter="fade-in"` |
 | Item de lista | `animate.enter="fade-in"` e `animate.leave="list-leave"` no `<li>` |
+| Próxima página de uma lista | Os itens novos entram com `fade-in`; a área do botão "Carregar mais" também |
 | Erro de campo | Automático no `hlm-field-error` |
 | Falha de uma ação | Automático em `<p role="alert">` que fica vazio sem falha |
 | Modal | Automático no `hlm-dialog` e no `hlm-alert-dialog`: sobe do centro com fade |

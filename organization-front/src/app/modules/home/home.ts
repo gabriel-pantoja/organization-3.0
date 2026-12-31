@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { BillStatus } from '../../core/enums/bill-status';
 import type { StatusTotals } from '../../core/interfaces/status-totals';
 import type { Summary } from '../../core/interfaces/summary';
@@ -29,6 +30,7 @@ const NO_TOTALS: StatusTotals = {
   imports: [
     DueDate,
     EmptyState,
+    HlmButton,
     LoadError,
     Loading,
     Money,
@@ -63,6 +65,12 @@ export class Home {
   protected readonly totals = computed(() => this.data()?.totals ?? NO_TOTALS);
   protected readonly history = computed(() => this.data()?.history ?? []);
   protected readonly overdue = computed(() => this.data()?.overdue ?? []);
+  protected readonly overdueCount = computed(() => this.data()?.overdueCount ?? 0);
+  /** Contas é por mês: o link abre o da atrasada mais antiga, já filtrado. */
+  protected readonly overdueParams = computed(() => ({
+    month: this.overdue()[0]?.dueDate.slice(0, 7),
+    status: BillStatus.Overdue,
+  }));
   protected readonly upcoming = computed(() =>
     (this.data()?.upcoming ?? []).map((bill) => ({
       bill,

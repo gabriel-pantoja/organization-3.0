@@ -68,6 +68,7 @@ describe('Summary (e2e)', () => {
       totalCents: 0,
       totals: { paid: 0, pending: 0, overdue: 0 },
       overdue: [],
+      overdueCount: 0,
       upcoming: [],
     });
     expect(body.history).toHaveLength(6);
@@ -96,6 +97,7 @@ describe('Summary (e2e)', () => {
     expect(body.totals).toEqual({ paid: 65000, pending: 0, overdue: 150000 });
     expect(body.history.at(-1)).toEqual({ month: '2027-01', cents: 215000 });
     expect(body.overdue).toEqual([overdue]);
+    expect(body.overdueCount).toBe(1);
     expect(body.upcoming).toEqual([upcoming]);
   });
 

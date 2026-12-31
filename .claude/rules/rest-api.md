@@ -14,5 +14,6 @@ Os caminhos abaixo vêm depois do prefixo global `/api` (ex.: `/api/bills`), con
 - Recurso de outro usuário responde 404, para não revelar que existe.
 - Ações sobre um recurso são alteração de estado (`PATCH /bills/:id`), não verbos na URL.
 - Filtros e paginação vão na query string: `/bills?month=2027-01&status=pending`.
+- Toda lista que cresce com o uso é paginada (`?page=&limit=` → `{ items, page, limit, total }`), com ordem determinística. Nunca devolva tudo. Siga [docs/pagination.md](../../docs/pagination.md).
 - A entrada é validada por DTO; a resposta nunca expõe hash de senha nem tokens.
 - Controller não contém regra de negócio.

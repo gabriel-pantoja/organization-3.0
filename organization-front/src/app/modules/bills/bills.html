@@ -64,50 +64,60 @@
     </button>
   </app-empty-state>
 } @else {
-  <ul class="bills__list" animate.enter="fade-in">
-    @for (row of rows(); track row.bill.id) {
-      <li class="bills__row" animate.enter="fade-in" animate.leave="list-leave">
-        <div class="bills__info">
-          <p class="bills__description">{{ row.bill.description }}</p>
-          <p class="bills__details">
-            {{ row.category }} · vence em <app-due-date [date]="row.bill.dueDate" />
-          </p>
-          @if (row.bill.paidAt; as paidAt) {
-            <p class="bills__details bills__payment">
-              Paga em <app-due-date [date]="paidAt" />{{ row.payment }}
+  <app-infinite-list
+    label="Contas do mês"
+    [shown]="rows().length"
+    [total]="bills.total()"
+    [hasMore]="bills.hasMore()"
+    [loadingMore]="bills.loadingMore()"
+    [failure]="bills.moreFailure()"
+    (more)="bills.loadMore()"
+  >
+    <ul class="bills__list" animate.enter="fade-in">
+      @for (row of rows(); track row.bill.id) {
+        <li class="bills__row" animate.enter="fade-in" animate.leave="list-leave">
+          <div class="bills__info">
+            <p class="bills__description">{{ row.bill.description }}</p>
+            <p class="bills__details">
+              {{ row.category }} · vence em <app-due-date [date]="row.bill.dueDate" />
             </p>
-          }
-        </div>
-        <app-status-badge [status]="row.status" [dueToday]="row.dueToday" />
-        <app-money class="bills__amount" [cents]="row.bill.amountCents" />
-        <div class="bills__actions">
-          @if (row.bill.paidAt) {
-            <button
+            @if (row.bill.paidAt; as paidAt) {
+              <p class="bills__details bills__payment">
+                Paga em <app-due-date [date]="paidAt" />{{ row.payment }}
+              </p>
+            }
+          </div>
+          <app-status-badge [status]="row.status" [dueToday]="row.dueToday" />
+          <app-money class="bills__amount" [cents]="row.bill.amountCents" />
+          <div class="bills__actions">
+            @if (row.bill.paidAt) {
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                class="bills__button"
+                [attr.aria-label]="'Desmarcar ' + row.bill.description"
+                (click)="unpay(row.bill)"
+              >
+                Desmarcar
+              </button>
+            } @else {
+              <app-payment-dialog [bill]="row.bill" (paid)="reload()" />
+            }
+            <a
               hlmBtn
-              type="button"
-              variant="outline"
+              variant="ghost"
               class="bills__button"
-              [attr.aria-label]="'Desmarcar ' + row.bill.description"
-              (click)="unpay(row.bill)"
+              [routerLink]="['/bills', row.bill.id, 'edit']"
+              [attr.aria-label]="'Editar ' + row.bill.description"
+              >Editar</a
             >
-              Desmarcar
-            </button>
-          } @else {
-            <app-payment-dialog [bill]="row.bill" (paid)="reload()" />
-          }
-          <a
-            hlmBtn
-            variant="ghost"
-            class="bills__button"
-            [routerLink]="['/bills', row.bill.id, 'edit']"
-            [attr.aria-label]="'Editar ' + row.bill.description"
-            >Editar</a
-          >
-          <app-confirm-delete [name]="row.bill.description" (confirmed)="remove(row.bill)" />
-        </div>
-      </li>
-    } @empty {
-      <li><app-empty-state message="Nenhuma conta encontrada neste mês." /></li>
-    }
-  </ul>
+            <app-confirm-delete [name]="row.bill.description" (confirmed)="remove(row.bill)" />
+          </div>
+        </li>
+      } @empty {
+        <li><app-empty-state message="Nenhuma conta encontrada neste mês." /></li>
+      }
+    </ul>
+  </app-infinite-list>
 }

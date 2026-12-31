@@ -74,6 +74,36 @@ describe('Home', () => {
     expect(texts(sections[1], '.home__description')).toEqual(['Internet', 'Seguro do carro']);
   });
 
+  it('counts the overdue bills and links to the ones it does not show', async () => {
+    const summary = {
+      month: '2027-01',
+      totalCents: 0,
+      totals: { paid: 0, pending: 0, overdue: 0 },
+      history: [],
+      overdue: [
+        {
+          id: '1',
+          description: 'Luz',
+          amountCents: 100,
+          dueDate: '2026-11-05',
+          categoryId: null,
+          paidAt: null,
+          paidTime: null,
+          paymentMethod: null,
+          bank: null,
+        },
+      ],
+      overdueCount: 12,
+      upcoming: [],
+    };
+    const page = await render({ get: () => of(summary) });
+
+    expect(text(page.querySelector('#home-overdue'))).toBe('Contas atrasadas (12)');
+    expect(page.querySelector('.home__more')?.getAttribute('href')).toBe(
+      '/bills?month=2026-11&status=overdue',
+    );
+  });
+
   it('handles a month without bills', async () => {
     const month = '2027-01';
     const empty = {
@@ -85,6 +115,7 @@ describe('Home', () => {
         cents: 0,
       })),
       overdue: [],
+      overdueCount: 0,
       upcoming: [],
     };
     const page = await render({ get: () => of(empty) });

@@ -116,7 +116,7 @@ Toda tela que carrega dados mostra carregando (`app-loading`), erro (`app-load-e
 
 Instalados em `ui/`: `button`, `card`, `field`, `dialog`, `input`, `label`, `separator`, `alert-dialog`, `chart`, `spinner` e `utils`.
 
-Componentes do projeto em `shared/components/`: `brand` (símbolo e nome), `app-shell` (menu e saída), `access-card`, `page-header`, `loading`, `load-error`, `empty-state`, `user-menu` (avatar com perfil e tema), `money` (e a conversão em `amount.ts`), `due-date`, `status-badge`, `confirm-delete`, `summary-card`, `status-chart` e `monthly-chart`. Os previstos estão no [design system](../docs/design-system/componentes.md).
+Componentes do projeto em `shared/components/`: `brand` (símbolo e nome), `app-shell` (menu e saída), `access-card`, `page-header`, `loading`, `load-error`, `empty-state`, `user-menu` (avatar com perfil e tema), `money` (e a conversão em `amount.ts`), `due-date`, `status-badge`, `confirm-delete`, `summary-card`, `status-chart`, `monthly-chart` e `infinite-list` (lista paginada com rolagem própria; ver [paginação](../docs/pagination.md)). Os previstos estão no [design system](../docs/design-system/componentes.md).
 
 - Antes de criar um componente, veja se já existe em `shared/components/`.
 - Ao criar ou adicionar um componente em `shared/components/`, atualize as listas acima.

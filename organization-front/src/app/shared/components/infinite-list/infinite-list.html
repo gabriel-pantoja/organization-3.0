@@ -1,0 +1,35 @@
+<div
+  #scroller
+  class="infinite-list__scroller"
+  role="region"
+  tabindex="0"
+  [attr.aria-label]="label()"
+>
+  <ng-content />
+
+  @if (hasMore()) {
+    <div #end class="infinite-list__end" animate.enter="fade-in">
+      <p role="alert" class="infinite-list__error">{{ failure() }}</p>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="infinite-list__button"
+        [disabled]="loadingMore()"
+        [attr.aria-busy]="loadingMore()"
+        (click)="more.emit()"
+      >
+        @if (loadingMore()) {
+          <hlm-spinner aria-hidden="true" />
+        }
+        Carregar mais
+      </button>
+    </div>
+  }
+</div>
+
+<p role="status" class="infinite-list__count">
+  @if (total()) {
+    Mostrando {{ shown() }} de {{ total() }}
+  }
+</p>

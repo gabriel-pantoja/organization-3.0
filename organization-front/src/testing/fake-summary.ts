@@ -64,6 +64,7 @@ export class FakeSummaryService implements Pick<SummaryService, keyof SummarySer
       totals: { paid: 65000, pending: 9990, overdue: 150000 },
       history,
       overdue: [aluguel],
+      overdueCount: 1,
       upcoming: [internet, seguro],
     };
   }

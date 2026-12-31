@@ -37,8 +37,14 @@ export class SummaryResponseDto {
   })
   history: MonthTotalDto[];
 
-  @ApiProperty({ type: () => [BillResponseDto] })
+  @ApiProperty({
+    type: () => [BillResponseDto],
+    description: 'As atrasadas mais antigas, até 5',
+  })
   overdue: BillResponseDto[];
+
+  @ApiProperty({ description: 'Quantas contas atrasadas existem no período' })
+  overdueCount: number;
 
   @ApiProperty({ type: () => [BillResponseDto] })
   upcoming: BillResponseDto[];

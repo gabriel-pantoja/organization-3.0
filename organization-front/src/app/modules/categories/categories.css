@@ -22,8 +22,17 @@
   @apply text-destructive mt-2 empty:hidden;
 }
 
+.categories__notice {
+  @apply text-success mt-2 text-sm empty:hidden;
+}
+
+/* A contagem e o botão ficam alinhados com os itens. */
+.categories__scroll {
+  @apply max-w-md;
+}
+
 .categories__list {
-  @apply mt-4 flex max-w-md flex-col gap-2;
+  @apply flex flex-col gap-2;
 }
 
 .categories__row {

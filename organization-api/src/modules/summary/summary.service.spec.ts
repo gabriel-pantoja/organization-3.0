@@ -91,4 +91,17 @@ describe('SummaryService', () => {
     expect(upcoming).toHaveLength(5);
     expect(upcoming.at(-1)?.dueDate).toBe('2027-01-20');
   });
+
+  it('should give the five oldest overdue bills and count all of them', async () => {
+    bills.listDueBetween.mockResolvedValue(
+      [1, 2, 3, 4, 5, 6, 7].map((day) => bill(`2027-01-0${day}`, 10)),
+    );
+
+    const { overdue, overdueCount, totals } = await service.of('user-1');
+
+    expect(overdue.map((item) => item.dueDate).at(-1)).toBe('2027-01-05');
+    expect(overdue).toHaveLength(5);
+    expect(overdueCount).toBe(7);
+    expect(totals.overdue).toBe(70);
+  });
 });

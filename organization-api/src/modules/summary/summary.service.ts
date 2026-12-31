@@ -4,7 +4,11 @@ import { today } from '../../core/dates/today.js';
 import { type BillStatus, statusOf } from '../bills/bill-status.js';
 import { BillsService } from '../bills/bills.service.js';
 import type { Bill } from '../bills/entities/bill.entity.js';
-import { HISTORY_MONTHS, UPCOMING_LIMIT } from './summary.constants.js';
+import {
+  HISTORY_MONTHS,
+  OVERDUE_LIMIT,
+  UPCOMING_LIMIT,
+} from './summary.constants.js';
 
 export interface Summary {
   /** Mês atual, `AAAA-MM`. */
@@ -12,7 +16,9 @@ export interface Summary {
   totalCents: number;
   totals: Record<BillStatus, number>;
   history: { month: string; cents: number }[];
+  /** Só as mais antigas; `overdueCount` diz quantas são. */
   overdue: Bill[];
+  overdueCount: number;
   upcoming: Bill[];
 }
 
@@ -44,6 +50,7 @@ export class SummaryService {
     const withStatus = (list: Bill[], status: BillStatus) =>
       list.filter((bill) => statusOf(bill, now) === status);
     const current = dueIn(month);
+    const overdue = withStatus(bills, 'overdue');
 
     return {
       month,
@@ -55,7 +62,8 @@ export class SummaryService {
       },
       history: months.map((item) => ({ month: item, cents: sum(dueIn(item)) })),
       // A consulta já vem ordenada por vencimento.
-      overdue: withStatus(bills, 'overdue'),
+      overdue: overdue.slice(0, OVERDUE_LIMIT),
+      overdueCount: overdue.length,
       upcoming: withStatus(bills, 'pending').slice(0, UPCOMING_LIMIT),
     };
   }

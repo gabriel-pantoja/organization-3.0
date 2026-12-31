@@ -10,6 +10,8 @@ export interface Summary {
   totals: StatusTotals;
   /** Do mês mais antigo ao atual. */
   history: MonthTotal[];
+  /** Só as mais antigas; `overdueCount` diz quantas são. */
   overdue: Bill[];
+  overdueCount: number;
   upcoming: Bill[];
 }

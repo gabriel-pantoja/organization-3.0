@@ -1,0 +1,27 @@
+@reference '../../../../styles.css';
+
+/* Ocupa o que sobra da tela; o mínimo mantém a lista usável em tela baixa. */
+:host {
+  @apply mt-4 flex min-h-64 flex-1 flex-col;
+}
+
+.infinite-list__scroller {
+  /* A folga evita cortar o anel de foco dos itens. */
+  @apply min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-xl p-1;
+}
+
+.infinite-list__end {
+  @apply flex flex-col items-center gap-2 py-3;
+}
+
+.infinite-list__error {
+  @apply text-destructive text-sm empty:hidden;
+}
+
+.infinite-list__button {
+  @apply touch-target;
+}
+
+.infinite-list__count {
+  @apply text-muted-foreground pt-2 text-center text-sm empty:hidden;
+}

@@ -11,6 +11,7 @@ description: 'HTTP services, interceptors and error handling'
 
 - Only services call `HttpClient`. They return typed `Observable`s and do not subscribe.
 - URLs are relative and start with `/api`.
+- List endpoints are paginated: use `pagedList` and `app-infinite-list`, and never filter, sort or total a page on the front. See `docs/pagination.md`.
 - Register with `provideHttpClient(withInterceptors([...]))`. Interceptors are `HttpInterceptorFn` functions.
 - On 401, the interceptor calls `POST /api/auth/refresh` once and repeats the request; if that fails, it goes to login.
   - Concurrent 401s share one in-flight refresh.

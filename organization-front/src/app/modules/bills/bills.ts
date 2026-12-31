@@ -14,6 +14,8 @@ import { BillsService } from '../../core/services/bills';
 import { CalendarService, addMonths } from '../../core/services/calendar';
 import { CategoriesService } from '../../core/services/categories';
 import { failureMessage } from '../../core/services/failure-message';
+import { pagedList } from '../../core/services/paged-list';
+import { InfiniteList } from '../../shared/components/infinite-list/infinite-list';
 import { ConfirmDelete } from '../../shared/components/confirm-delete/confirm-delete';
 import { DueDate } from '../../shared/components/due-date/due-date';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
@@ -24,8 +26,17 @@ import { PageHeader } from '../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../shared/components/status-badge/status-badge';
 import { PaymentDialog } from './components/payment-dialog/payment-dialog';
 
-const ORDER = [BillStatus.Overdue, BillStatus.Pending, BillStatus.Paid];
 const NO_FILTERS = { status: '', categoryId: '' };
+
+const STATUSES = [
+  { value: BillStatus.Overdue, label: 'Atrasadas' },
+  { value: BillStatus.Pending, label: 'Pendentes' },
+  { value: BillStatus.Paid, label: 'Pagas' },
+];
+
+/** Situação vinda do endereço; qualquer outro texto é ignorado. */
+const knownStatus = (value: string | null) =>
+  STATUSES.find((item) => item.value === value)?.value ?? '';
 
 const MONTH_NAME = new Intl.DateTimeFormat('pt-BR', {
   month: 'long',
@@ -49,6 +60,7 @@ function paymentDetails({ paidTime, paymentMethod, bank }: Bill): string {
     DueDate,
     EmptyState,
     FormField,
+    InfiniteList,
     LoadError,
     Loading,
     Money,
@@ -61,6 +73,7 @@ function paymentDetails({ paidTime, paymentMethod, bank }: Bill): string {
   ],
   templateUrl: './bills.html',
   styleUrl: './bills.css',
+  host: { 'data-fill-screen': '' },
 })
 export class Bills {
   private readonly service = inject(BillsService);
@@ -79,61 +92,52 @@ export class Bills {
   });
   protected readonly monthName = computed(() => MONTH_NAME.format(toDate(this.month())));
 
-  private readonly filters = signal({ ...NO_FILTERS });
+  /** O endereço pode trazer a situação já escolhida (`?status=overdue`). */
+  private readonly filters = signal<typeof NO_FILTERS>({
+    ...NO_FILTERS,
+    status: knownStatus(this.route.snapshot.queryParamMap.get('status')),
+  });
   protected readonly filterForm = form(this.filters);
   protected readonly failure = signal('');
 
-  private readonly categoryList = rxResource({ stream: () => this.categoriesService.list() });
-  private readonly bills = rxResource({
-    params: () => this.month(),
-    stream: ({ params }) => this.service.list(params),
-  });
+  private readonly categoryList = rxResource({ stream: () => this.categoriesService.options() });
+  protected readonly bills = pagedList(
+    () => ({ month: this.month(), ...this.filters() }),
+    (query, page) => this.service.list(query, page),
+  );
 
   protected readonly categories = computed(() =>
     this.categoryList.hasValue() ? this.categoryList.value() : [],
   );
   protected readonly loadFailed = computed(
-    () => !!this.bills.error() || !!this.categoryList.error(),
+    () => this.bills.failed() || !!this.categoryList.error(),
   );
   protected readonly loading = computed(
-    () => !this.bills.hasValue() || !this.categoryList.hasValue(),
+    () => this.bills.loading() || !this.categoryList.hasValue(),
   );
 
-  protected readonly statuses = [
-    { value: BillStatus.Overdue, label: 'Atrasadas' },
-    { value: BillStatus.Pending, label: 'Pendentes' },
-    { value: BillStatus.Paid, label: 'Pagas' },
-  ];
+  protected readonly statuses = STATUSES;
 
-  private readonly monthBills = computed(() => (this.bills.hasValue() ? this.bills.value() : []));
-
+  /** A ordem e os filtros vêm da API. */
   protected readonly rows = computed(() => {
     const names = new Map(this.categories().map((item) => [item.id, item.name]));
-    const { status: wantedStatus, categoryId } = this.filters();
 
-    return this.monthBills()
-      .map((bill) => {
-        const status = statusOf(bill, this.today);
-        return {
-          bill,
-          status,
-          dueToday: status === BillStatus.Pending && bill.dueDate === this.today,
-          category: names.get(bill.categoryId ?? '') ?? 'Sem categoria',
-          payment: paymentDetails(bill),
-        };
-      })
-      .filter((row) => !wantedStatus || row.status === wantedStatus)
-      .filter((row) => !categoryId || row.bill.categoryId === categoryId)
-      .sort(
-        (a, b) =>
-          ORDER.indexOf(a.status) - ORDER.indexOf(b.status) ||
-          a.bill.dueDate.localeCompare(b.bill.dueDate),
-      );
+    return this.bills.items().map((bill) => {
+      const status = statusOf(bill, this.today);
+      return {
+        bill,
+        status,
+        dueToday: status === BillStatus.Pending && bill.dueDate === this.today,
+        category: names.get(bill.categoryId ?? '') ?? 'Sem categoria',
+        payment: paymentDetails(bill),
+      };
+    });
   });
-  /** Há contas no mês, mas os filtros escondem todas. */
-  protected readonly filteredOut = computed(
-    () => this.rows().length === 0 && this.monthBills().length > 0,
-  );
+  /** Nada encontrado com um filtro ligado: oferece limpar. */
+  protected readonly filteredOut = computed(() => {
+    const { status, categoryId } = this.filters();
+    return this.bills.total() === 0 && !!(status || categoryId);
+  });
 
   protected shiftMonth(step: number): void {
     void this.router.navigate([], {

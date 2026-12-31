@@ -28,74 +28,87 @@
 
 <p role="alert" class="categories__error">{{ failure() }}</p>
 
-@if (categories.error()) {
+<p role="status" class="categories__notice">{{ notice() }}</p>
+
+@if (categories.failed()) {
   <app-load-error
     message="Não foi possível carregar as categorias."
     (retry)="categories.reload()"
   />
-} @else if (!categories.hasValue()) {
+} @else if (categories.loading()) {
   <app-loading />
 } @else {
-  <ul class="categories__list" animate.enter="fade-in">
-    @for (category of categories.value(); track category.id) {
-      <li class="categories__row" animate.enter="fade-in" animate.leave="list-leave">
-        @if (renamingId() === category.id) {
-          <form [formRoot]="renameForm" class="categories__rename">
-            <div hlmField class="categories__field">
-              <label hlmFieldLabel for="rename-category">Novo nome de {{ category.name }}</label>
-              <input
-                hlmInput
-                id="rename-category"
-                type="text"
-                class="categories__control"
-                [formField]="renameForm.name"
-              />
-              <hlm-field-error>{{ renameForm.name().errors()[0]?.message }}</hlm-field-error>
-            </div>
-            <button
-              hlmBtn
-              type="submit"
-              class="categories__button"
-              [disabled]="renameForm().submitting()"
-              [attr.aria-busy]="renameForm().submitting()"
-            >
-              @if (renameForm().submitting()) {
-                <hlm-spinner aria-hidden="true" />
-              }
-              Salvar
-            </button>
+  <app-infinite-list
+    class="categories__scroll"
+    label="Lista de categorias"
+    [shown]="categories.items().length"
+    [total]="categories.total()"
+    [hasMore]="categories.hasMore()"
+    [loadingMore]="categories.loadingMore()"
+    [failure]="categories.moreFailure()"
+    (more)="categories.loadMore()"
+  >
+    <ul class="categories__list" animate.enter="fade-in">
+      @for (category of categories.items(); track category.id) {
+        <li class="categories__row" animate.enter="fade-in" animate.leave="list-leave">
+          @if (renamingId() === category.id) {
+            <form [formRoot]="renameForm" class="categories__rename">
+              <div hlmField class="categories__field">
+                <label hlmFieldLabel for="rename-category">Novo nome de {{ category.name }}</label>
+                <input
+                  hlmInput
+                  id="rename-category"
+                  type="text"
+                  class="categories__control"
+                  [formField]="renameForm.name"
+                />
+                <hlm-field-error>{{ renameForm.name().errors()[0]?.message }}</hlm-field-error>
+              </div>
+              <button
+                hlmBtn
+                type="submit"
+                class="categories__button"
+                [disabled]="renameForm().submitting()"
+                [attr.aria-busy]="renameForm().submitting()"
+              >
+                @if (renameForm().submitting()) {
+                  <hlm-spinner aria-hidden="true" />
+                }
+                Salvar
+              </button>
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                class="categories__button"
+                (click)="stopRename(category.id)"
+              >
+                Cancelar
+              </button>
+            </form>
+          } @else {
+            <span class="categories__name">{{ category.name }}</span>
             <button
               hlmBtn
               type="button"
-              variant="outline"
+              variant="ghost"
               class="categories__button"
-              (click)="stopRename(category.id)"
+              [attr.data-rename]="category.id"
+              [attr.aria-label]="'Renomear ' + category.name"
+              (click)="startRename(category)"
             >
-              Cancelar
+              Renomear
             </button>
-          </form>
-        } @else {
-          <span class="categories__name">{{ category.name }}</span>
-          <button
-            hlmBtn
-            type="button"
-            variant="ghost"
-            class="categories__button"
-            [attr.data-rename]="category.id"
-            [attr.aria-label]="'Renomear ' + category.name"
-            (click)="startRename(category)"
-          >
-            Renomear
-          </button>
-          <app-confirm-delete
-            [name]="category.name"
-            warning="As contas desta categoria continuam, sem categoria. Essa ação não pode ser desfeita."
-            (confirmed)="remove(category)"
-          />
-        }
-      </li>
-    } @empty {
-      <li><app-empty-state message="Nenhuma categoria." /></li>
-    }
-  </ul>
+            <app-confirm-delete
+              [name]="category.name"
+              warning="As contas desta categoria continuam, sem categoria. Essa ação não pode ser desfeita."
+              (confirmed)="remove(category)"
+            />
+          }
+        </li>
+      } @empty {
+        <li><app-empty-state message="Nenhuma categoria." /></li>
+      }
+    </ul>
+  </app-infinite-list>
 }

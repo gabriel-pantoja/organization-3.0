@@ -83,7 +83,12 @@ describe('Bills (e2e)', () => {
     });
 
     const { body: listed } = await list('?month=2027-01').expect(200);
-    expect(listed).toEqual([created]);
+    expect(listed).toEqual({
+      items: [created],
+      page: 1,
+      limit: 20,
+      total: 1,
+    });
 
     const changed = await update(created.id, { amountCents: 160000 }).expect(
       200,
@@ -97,7 +102,7 @@ describe('Bills (e2e)', () => {
       paymentMethod: 'pix',
       bank: 'nubank',
     });
-    expect((await list('?month=2027-01&status=paid')).body).toHaveLength(1);
+    expect((await list('?month=2027-01&status=paid')).body.total).toBe(1);
 
     const unpaid = await update(created.id, { payment: null }).expect(200);
     expect(unpaid.body).toMatchObject(unpaidFields);
@@ -119,8 +124,8 @@ describe('Bills (e2e)', () => {
       paidAt: '2027-01-01',
     }).expect(201);
 
-    expect((await list('?month=2027-01', other)).body).toEqual([]);
-    expect((await list('?month=2027-01')).body).toEqual([
+    expect((await list('?month=2027-01', other)).body.items).toEqual([]);
+    expect((await list('?month=2027-01')).body.items).toEqual([
       expect.objectContaining({ paidAt: null }),
     ]);
   });
@@ -159,18 +164,44 @@ describe('Bills (e2e)', () => {
     await update(created.id, body).expect(400);
   });
 
-  it.each(['', '?month=2027-13', '?month=2027-01&status=late'])(
-    'should reject the list query "%s"',
-    async (query) => {
-      await list(query).expect(400);
-    },
-  );
+  it.each([
+    '',
+    '?month=2027-13',
+    '?month=2027-01&status=late',
+    '?month=2027-01&page=0',
+    '?month=2027-01&page=1.5',
+    '?month=2027-01&page=a',
+    '?month=2027-01&page=1000001',
+    '?month=2027-01&limit=0',
+    '?month=2027-01&limit=101',
+  ])('should reject the list query "%s"', async (query) => {
+    await list(query).expect(400);
+  });
+
+  it('should page the list and keep the total', async () => {
+    for (const day of ['10', '11', '12']) {
+      await create({ ...bill, dueDate: `2027-01-${day}` }).expect(201);
+    }
+
+    const { body } = await list('?month=2027-01&page=2&limit=2').expect(200);
+
+    expect(body).toMatchObject({ page: 2, limit: 2, total: 3 });
+    expect(body.items).toEqual([
+      expect.objectContaining({ dueDate: '2027-01-12' }),
+    ]);
+    expect((await list('?month=2027-01&page=3&limit=2')).body.items).toEqual(
+      [],
+    );
+  });
 
   it('should hide the bills of another user', async () => {
     const { body: created } = await create().expect(201);
     const other = await signUpAs('joao@example.com');
 
-    expect((await list('?month=2027-01', other)).body).toEqual([]);
+    expect((await list('?month=2027-01', other)).body).toMatchObject({
+      items: [],
+      total: 0,
+    });
     await find(created.id, other).expect(404);
     await update(created.id, { amountCents: 1 }, other).expect(404);
     await remove(created.id, other).expect(404);
@@ -179,7 +210,7 @@ describe('Bills (e2e)', () => {
 
   it('should set, filter and clear the category of a bill', async () => {
     const { body: categories } = await server()
-      .get('/api/categories')
+      .get('/api/categories/options')
       .set('Cookie', cookies)
       .expect(200);
     const categoryId: string = categories[0].id;
@@ -187,16 +218,16 @@ describe('Bills (e2e)', () => {
     await create().expect(201);
 
     const query = `?month=2027-01&categoryId=${categoryId}`;
-    expect((await list(query)).body).toEqual([created]);
+    expect((await list(query)).body.items).toEqual([created]);
 
     const cleared = await update(created.id, { categoryId: null }).expect(200);
     expect(cleared.body.categoryId).toBeNull();
-    expect((await list(query)).body).toEqual([]);
+    expect((await list(query)).body.items).toEqual([]);
   });
 
   it('should keep the bills of a deleted category', async () => {
     const { body: categories } = await server()
-      .get('/api/categories')
+      .get('/api/categories/options')
       .set('Cookie', cookies);
     const categoryId: string = categories[0].id;
     const { body: created } = await create({ ...bill, categoryId }).expect(201);
@@ -215,7 +246,7 @@ describe('Bills (e2e)', () => {
   it('should not use the category of another user', async () => {
     const other = await signUpAs('joao@example.com');
     const { body: categories } = await server()
-      .get('/api/categories')
+      .get('/api/categories/options')
       .set('Cookie', other);
     const categoryId: string = categories[0].id;
     const { body: created } = await create().expect(201);

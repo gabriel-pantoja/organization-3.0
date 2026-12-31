@@ -20,12 +20,21 @@ describe('CategoriesService', () => {
 
   afterEach(() => api.verify());
 
-  it('lists the categories', async () => {
-    const listing = firstValueFrom(service.list());
+  it('asks for a page of the categories', async () => {
+    const answer = { items: [category], page: 1, limit: 20, total: 1 };
+    const listing = firstValueFrom(service.list({ page: 1, limit: 20 }));
 
-    const call = api.expectOne('/api/categories');
+    const call = api.expectOne('/api/categories?page=1&limit=20');
     expect(call.request.method).toBe('GET');
-    call.flush([category]);
+    call.flush(answer);
+
+    expect(await listing).toEqual(answer);
+  });
+
+  it('gets the options of the selects', async () => {
+    const listing = firstValueFrom(service.options());
+
+    api.expectOne('/api/categories/options').flush([category]);
 
     expect(await listing).toEqual([category]);
   });

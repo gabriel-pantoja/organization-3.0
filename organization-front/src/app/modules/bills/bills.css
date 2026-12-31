@@ -30,7 +30,7 @@
 }
 
 .bills__list {
-  @apply mt-4 flex flex-col gap-2;
+  @apply flex flex-col gap-2;
 }
 
 .bills__row {

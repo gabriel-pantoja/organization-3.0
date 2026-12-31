@@ -2,8 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Subject, throwError } from 'rxjs';
+import type { FakeBillsService } from '../../../testing/fake-bills';
 import { provideFakeData } from '../../../testing/fake-data';
 import type { Bill } from '../../core/interfaces/bill';
+import type { Page } from '../../core/interfaces/page';
 import { BillsService } from '../../core/services/bills';
 import { Bills } from './bills';
 describe('Bills', () => {
@@ -38,7 +40,13 @@ describe('Bills', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-06-15T12:00:00Z'));
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'bills', component: Bills }]), provideFakeData()],
+      providers: [
+        provideRouter([
+          { path: 'bills', component: Bills },
+          { path: 'outra', children: [] },
+        ]),
+        provideFakeData(),
+      ],
     });
     harness = await RouterTestingHarness.create('/bills');
     page = harness.routeNativeElement!;
@@ -192,13 +200,74 @@ describe('Bills', () => {
   });
 
   it('shows that it is loading instead of saying the month is empty', async () => {
-    vi.spyOn(TestBed.inject(BillsService), 'list').mockReturnValue(new Subject<Bill[]>());
+    vi.spyOn(TestBed.inject(BillsService), 'list').mockReturnValue(new Subject<Page<Bill>>());
 
     // A lista nunca chega: a tela não fica estável, então não espere por isso.
     button('Próximo mês').click();
 
     await vi.waitFor(() => expect(page.textContent).toContain('Carregando'));
     expect(page.textContent).not.toContain('Nenhuma conta');
+  });
+
+  /** Julho com 46 contas: as 45 incluídas e o seguro, que vence antes. */
+  async function openCrowdedMonth() {
+    (TestBed.inject(BillsService) as unknown as FakeBillsService).addMany('2026-07', 45);
+    await click(button('Próximo mês'));
+  }
+
+  const count = () => page.querySelector('.infinite-list__count')!.textContent!.trim();
+
+  it('loads twenty at a time, until the end of the list', async () => {
+    await openCrowdedMonth();
+    expect(rows()).toHaveLength(20);
+    expect(count()).toBe('Mostrando 20 de 46');
+
+    await click(button('Carregar mais'));
+    await click(button('Carregar mais'));
+
+    expect(rows()).toHaveLength(46);
+    expect(new Set(rows()).size).toBe(46);
+    expect(button('Carregar mais')).toBeUndefined();
+  });
+
+  it('keeps the loaded pages after deleting a bill', async () => {
+    await openCrowdedMonth();
+    await click(button('Carregar mais'));
+
+    await click(button('Excluir Seguro do carro'));
+    await click(button('Excluir', document.querySelector('[role="alertdialog"]')!));
+
+    // A de número 40 entra no lugar: nada é pulado.
+    expect(rows()).toHaveLength(40);
+    expect(rows()).toContain('Conta 40');
+    expect(count()).toBe('Mostrando 40 de 45');
+    await vi.waitFor(() => expect(document.querySelector('[role="alertdialog"]')).toBeNull());
+  });
+
+  it('keeps what is shown when the next page fails, and tries again', async () => {
+    await openCrowdedMonth();
+    const list = vi
+      .spyOn(TestBed.inject(BillsService), 'list')
+      .mockReturnValue(throwError(() => new Error()));
+
+    await click(button('Carregar mais'));
+
+    expect(page.textContent).toContain('Não foi possível carregar mais itens.');
+    expect(rows()).toHaveLength(20);
+    list.mockRestore();
+
+    await click(button('Carregar mais'));
+
+    expect(rows()).toHaveLength(40);
+    expect(page.textContent).not.toContain('Não foi possível carregar mais itens.');
+  });
+
+  it('starts with the status of the address', async () => {
+    await harness.navigateByUrl('/outra');
+    await harness.navigateByUrl('/bills?status=paid');
+    page = harness.routeNativeElement!;
+
+    expect(rows()).toEqual(['Mercado']);
   });
 
   it('tries again after failing to load', async () => {

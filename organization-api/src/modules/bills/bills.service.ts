@@ -12,6 +12,10 @@ import {
 } from 'typeorm';
 import { daysOf } from '../../core/dates/months.js';
 import { today } from '../../core/dates/today.js';
+import {
+  type PageRequest,
+  pageWindow,
+} from '../../core/pagination/pagination.js';
 import { CategoriesService } from '../categories/categories.service.js';
 import { UnknownCategoryError } from './errors/unknown-category.error.js';
 import { BillNotFoundError } from './errors/bill-not-found.error.js';
@@ -67,20 +71,36 @@ export class BillsService {
     return this.findOne(userId, id);
   }
 
-  /** Contas com vencimento no mês, da mais próxima para a mais distante. */
+  /**
+   * Uma página das contas do mês e o total: atrasadas, pendentes e depois as
+   * pagas, cada grupo por vencimento.
+   */
   async list(
     userId: string,
     month: string,
+    page: PageRequest,
     { status, categoryId }: BillFilter = {},
-  ): Promise<Bill[]> {
-    return this.bills.find({
-      where: {
-        userId,
-        ...this.filterOf(month, status),
-        ...(categoryId && { categoryId }),
-      },
-      order: { dueDate: 'ASC', createdAt: 'ASC' },
-    });
+  ): Promise<[Bill[], number]> {
+    const { skip, take } = pageWindow(page);
+    return (
+      this.bills
+        .createQueryBuilder('bill')
+        .where({
+          userId,
+          ...this.filterOf(month, status),
+          ...(categoryId && { categoryId }),
+        })
+        // Atrasada vence antes de pendente: basta separar as pagas.
+        .addSelect('bill.paidAt IS NOT NULL', 'is_paid')
+        .orderBy('is_paid', 'ASC')
+        .addOrderBy('bill.dueDate', 'ASC')
+        .addOrderBy('bill.createdAt', 'ASC')
+        // Desempate: sem ele uma conta poderia repetir ou sumir entre páginas.
+        .addOrderBy('bill.id', 'ASC')
+        .skip(skip)
+        .take(take)
+        .getManyAndCount()
+    );
   }
 
   /** Contas com vencimento de `from` a `to` (`AAAA-MM-DD`), inclusive. */

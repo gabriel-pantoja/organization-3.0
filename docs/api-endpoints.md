@@ -22,7 +22,8 @@ Endereço local: `http://localhost:3000`. Para subir a API, dentro de `organizat
 | [`GET /api/bills/:id`](#get-apibillsid) | Buscar uma conta | Sessão |
 | [`PATCH /api/bills/:id`](#patch-apibillsid) | Alterar, marcar e desmarcar como paga | Sessão |
 | [`DELETE /api/bills/:id`](#delete-apibillsid) | Excluir uma conta | Sessão |
-| [`GET /api/categories`](#get-apicategories) | Listar as categorias | Sessão |
+| [`GET /api/categories`](#get-apicategories) | Listar as categorias, paginado | Sessão |
+| [`GET /api/categories/options`](#get-apicategoriesoptions) | Todas as categorias, para os campos de seleção | Sessão |
 | [`POST /api/categories`](#post-apicategories) | Criar uma categoria | Sessão |
 | [`PATCH /api/categories/:id`](#patch-apicategoriesid) | Renomear uma categoria | Sessão |
 | [`DELETE /api/categories/:id`](#delete-apicategoriesid) | Excluir uma categoria | Sessão |
@@ -285,11 +286,12 @@ curl -i -b cookies.txt -X POST http://localhost:3000/api/bills \
 | `month` | obrigatório, `AAAA-MM`: mês do vencimento |
 | `status` | opcional: `pending` (vence hoje ou depois), `overdue` (atrasada) ou `paid` |
 | `categoryId` | opcional: só as contas desta categoria |
+| `page`, `limit` | opcionais: [paginação](pagination.md) (padrão 1 e 20; `limit` até 100) |
 
-Responde `200` com a lista, ordenada por vencimento, ou `400`.
+Responde `200` com a [página](pagination.md#contrato) (`items`, `page`, `limit`, `total`), ou `400`. Ordem: não pagas (atrasadas e depois pendentes) e então pagas, cada grupo por vencimento.
 
 ```bash
-curl -i -b cookies.txt 'http://localhost:3000/api/bills?month=2027-01&status=overdue'
+curl -i -b cookies.txt 'http://localhost:3000/api/bills?month=2027-01&status=overdue&page=1&limit=20'
 ```
 
 ## `GET /api/bills/:id`
@@ -333,15 +335,23 @@ O `name` é obrigatório, com até 40 caracteres, e não se repete: maiúsculas 
 
 ## `GET /api/categories`
 
-Responde `200` com a lista em ordem alfabética.
+Aceita `page` e `limit` ([paginação](pagination.md)). Responde `200` com a página (`items`, `page`, `limit`, `total`) em ordem alfabética, ou `400`.
 
 ```bash
-curl -i -b cookies.txt http://localhost:3000/api/categories
+curl -i -b cookies.txt 'http://localhost:3000/api/categories?page=1&limit=20'
+```
+
+## `GET /api/categories/options`
+
+Responde `200` com **todas** as categorias (`[{ "id", "name" }]`), em ordem alfabética, para preencher campos de seleção. A lista é curta por causa do limite de 100 por pessoa.
+
+```bash
+curl -i -b cookies.txt http://localhost:3000/api/categories/options
 ```
 
 ## `POST /api/categories`
 
-Corpo: `name`. Responde `201` com a categoria, `400` (nome inválido) ou `409` (nome já usado).
+Corpo: `name`. Responde `201` com a categoria, `400` (nome inválido, ou limite de 100 categorias por pessoa) ou `409` (nome já usado).
 
 ```bash
 curl -i -b cookies.txt -X POST http://localhost:3000/api/categories \
@@ -368,6 +378,7 @@ O resumo do mês atual (`America/Sao_Paulo`), sem parâmetros. Valores em centav
   "totals": { "paid": 65000, "pending": 9990, "overdue": 150000 },
   "history": [{ "month": "2026-08", "cents": 198000 }],
   "overdue": [],
+  "overdueCount": 0,
   "upcoming": []
 }
 ```
@@ -376,7 +387,8 @@ O resumo do mês atual (`America/Sao_Paulo`), sem parâmetros. Valores em centav
 |---|---|
 | `totalCents`, `totals` | o mês atual: total, pago, a vencer e atrasado |
 | `history` | 6 meses, do mais antigo ao atual, com `0` no mês sem contas |
-| `overdue` | contas atrasadas dos últimos 6 meses, por vencimento |
+| `overdue` | as 5 contas atrasadas mais antigas dos últimos 6 meses |
+| `overdueCount` | quantas contas atrasadas há nos últimos 6 meses |
 | `upcoming` | até 5 pendentes, de hoje ao fim do mês seguinte |
 
 `overdue` e `upcoming` trazem [contas](#contas) no formato das demais rotas.

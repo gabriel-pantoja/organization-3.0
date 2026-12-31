@@ -65,7 +65,7 @@ export class BillForm {
   protected readonly screen = rxResource({
     stream: () =>
       forkJoin({
-        categories: this.categoriesService.list(),
+        categories: this.categoriesService.options(),
         bill: this.id === null ? of(null) : this.bills.get(this.id),
       }),
   });

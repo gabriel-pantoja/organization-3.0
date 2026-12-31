@@ -1,10 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer, of, throwError } from 'rxjs';
-import type { Bill, BillInput } from '../app/core/interfaces/bill';
+import type { Bill, BillInput, BillQuery } from '../app/core/interfaces/bill';
+import type { Page, PageRequest } from '../app/core/interfaces/page';
 import type { Payment } from '../app/core/interfaces/payment';
+import { statusOf } from '../app/core/services/bill-status';
 import type { BillsService } from '../app/core/services/bills';
 import { CalendarService, addMonths } from '../app/core/services/calendar';
+import { pageOf } from './page-of';
 
 const paymentOf = (payment: Payment | null) => ({
   paidAt: payment?.date ?? null,
@@ -20,9 +23,32 @@ export class FakeBillsService implements Pick<BillsService, keyof BillsService> 
   private bills: Bill[] = this.examples();
   private nextId = this.bills.length + 1;
 
-  /** Contas com vencimento no mês `AAAA-MM`. */
-  list(month: string): Observable<Bill[]> {
-    return defer(() => of(this.bills.filter((bill) => bill.dueDate.startsWith(month))));
+  /** Como a API: filtra, ordena (pagas por último, por vencimento) e pagina. */
+  list({ month, status, categoryId }: BillQuery, page: PageRequest): Observable<Page<Bill>> {
+    return defer(() => {
+      const today = this.calendar.today();
+      const found = this.bills
+        .filter((bill) => bill.dueDate.startsWith(month))
+        .filter((bill) => !status || statusOf(bill, today) === status)
+        .filter((bill) => !categoryId || bill.categoryId === categoryId)
+        .sort(
+          (a, b) => Number(!!a.paidAt) - Number(!!b.paidAt) || a.dueDate.localeCompare(b.dueDate),
+        );
+      return of(pageOf(found, page));
+    });
+  }
+
+  /** Inclui contas direto, para testar várias páginas. */
+  addMany(month: string, count: number): void {
+    const added = Array.from({ length: count }, (_, index) => ({
+      ...paymentOf(null),
+      id: String(this.nextId++),
+      description: `Conta ${index + 1}`,
+      amountCents: 100,
+      dueDate: `${month}-20`,
+      categoryId: null,
+    }));
+    this.bills = [...this.bills, ...added];
   }
 
   get(id: string): Observable<Bill> {

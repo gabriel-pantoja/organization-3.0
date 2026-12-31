@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -12,6 +11,8 @@ import type { Category } from '../../core/interfaces/category';
 import { CategoriesService } from '../../core/services/categories';
 import { failureMessage } from '../../core/services/failure-message';
 import { focusFirstError, requiredText } from '../../core/services/form-rules';
+import { pagedList } from '../../core/services/paged-list';
+import { InfiniteList } from '../../shared/components/infinite-list/infinite-list';
 import { ConfirmDelete } from '../../shared/components/confirm-delete/confirm-delete';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
 import { LoadError } from '../../shared/components/load-error/load-error';
@@ -31,20 +32,27 @@ const NAME_REQUIRED = 'Informe o nome da categoria.';
     HlmInput,
     HlmSpinner,
     HlmFieldImports,
+    InfiniteList,
     LoadError,
     Loading,
     PageHeader,
   ],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
+  host: { 'data-fill-screen': '' },
 })
 export class Categories {
   private readonly service = inject(CategoriesService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  protected readonly categories = rxResource({ stream: () => this.service.list() });
+  protected readonly categories = pagedList(
+    () => null,
+    (_, page) => this.service.list(page),
+  );
   protected readonly failure = signal('');
+  /** Confirmação de criação: a nova pode cair numa página ainda não carregada. */
+  protected readonly notice = signal('');
   protected readonly renamingId = signal<string | null>(null);
 
   private readonly created = signal({ name: '' });
@@ -56,7 +64,10 @@ export class Categories {
     {
       submission: {
         action: async () => {
-          if (await this.run(this.service.create(this.created().name))) {
+          // A validação já cobre o nome: um 400 aqui é o limite por pessoa.
+          const limit = `Você chegou ao limite de ${FIELD_LIMITS.categoriesPerUser} categorias.`;
+          if (await this.run(this.service.create(this.created().name), limit)) {
+            this.notice.set('Categoria criada.');
             this.createForm().reset({ name: '' });
           }
         },
@@ -99,17 +110,20 @@ export class Categories {
     }
   }
 
-  private async run(action: Observable<unknown>): Promise<boolean> {
+  private async run(action: Observable<unknown>, invalidMessage?: string): Promise<boolean> {
     this.failure.set('');
+    this.notice.set('');
     try {
       await firstValueFrom(action);
       this.categories.reload();
       return true;
     } catch (error) {
+      const status = error instanceof HttpErrorResponse ? error.status : 0;
       this.failure.set(
-        error instanceof HttpErrorResponse && error.status === 409
+        status === 409
           ? 'Já existe uma categoria com esse nome.'
-          : failureMessage(error, 'Não foi possível concluir. Tente de novo.'),
+          : (status === 400 && invalidMessage) ||
+              failureMessage(error, 'Não foi possível concluir. Tente de novo.'),
       );
       return false;
     }
